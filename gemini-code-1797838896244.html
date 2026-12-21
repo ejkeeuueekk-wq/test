@@ -1,0 +1,3341 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giải Phẫu Hệ Cơ - AI Scanner, 3D &amp; Flashcard</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #16a34a;
+      --success-soft: #f0fdf4;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --radius: 12px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #263349;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.15);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.15);
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Header & Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      box-shadow: var(--shadow);
+    }
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 1.08rem;
+      color: var(--primary);
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-tab:hover { color: var(--text); }
+    .nav-tab.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+      color: #fff;
+    }
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+    .btn-success:hover:not(:disabled) { filter: brightness(0.92); color: #fff; }
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: transparent;
+      color: var(--danger);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger);
+      color: #fff;
+    }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+
+    input[type="text"], input[type="password"], input[type="url"], select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    textarea { resize: vertical; min-height: 76px; }
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text-muted);
+    }
+
+    /* Layout */
+    main {
+      max-width: 1240px;
+      margin: 18px auto 48px;
+      padding: 0 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card-title { font-size: 1.05rem; font-weight: 700; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .form-group { margin-bottom: 12px; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .muted { color: var(--text-muted); font-size: 0.86rem; }
+    .hint-inline { color: var(--warning); font-size: 0.79rem; margin-top: 4px; }
+    .diag-list { margin: 8px 0 0 18px; font-size: 0.84rem; }
+    .diag-list li { margin-bottom: 4px; }
+
+    /* Alerts & Toast */
+    .alert {
+      padding: 11px 14px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      margin-top: 10px;
+      border: 1px solid transparent;
+    }
+    .alert-info { background: var(--primary-soft); color: var(--primary); border-color: rgba(37, 99, 235, 0.25); }
+    .alert-success { background: var(--success-soft); color: var(--success); border-color: rgba(22, 163, 74, 0.25); }
+    .alert-error { background: var(--danger-soft); color: var(--danger); border-color: rgba(220, 38, 38, 0.25); }
+    .alert-warning { background: var(--warning-soft); color: var(--warning); border-color: rgba(217, 119, 6, 0.25); }
+
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 200;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      max-width: 360px;
+    }
+    [data-theme="dark"] #toast { background: #3b82f6; }
+
+    /* Spinner */
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Tab 2: Sidebar Tree + Content */
+    .study-layout {
+      display: grid;
+      grid-template-columns: 290px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .tree-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .tree-node { margin-bottom: 2px; }
+    .tree-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: background 0.12s;
+    }
+    .tree-row:hover { background: var(--surface-2); }
+    .tree-row.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .tree-toggle {
+      width: 20px;
+      height: 20px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.72rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .tree-name {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tree-count {
+      font-size: 0.75rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 1px 6px;
+      border-radius: 99px;
+      flex-shrink: 0;
+    }
+    .tree-actions {
+      display: flex;
+      gap: 2px;
+      opacity: 0.7;
+    }
+    .tree-row:hover .tree-actions { opacity: 1; }
+    .tree-act-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+    }
+    .tree-act-btn:hover { background: var(--border); color: var(--text); }
+    .tree-children {
+      margin-left: 16px;
+      padding-left: 8px;
+      border-left: 1px dashed var(--border);
+    }
+
+    /* Muscle Cards */
+    .muscle-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+    .muscle-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .badge-ai {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+    .field-item { font-size: 0.88rem; }
+    .field-label { font-weight: 700; color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    .muscle-card-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Flashcard 3D */
+    .fc-container { max-width: 680px; margin: 0 auto; }
+    .fc-scene { perspective: 1100px; min-height: 330px; cursor: pointer; }
+    .fc-card {
+      position: relative;
+      width: 100%;
+      min-height: 330px;
+      transition: transform 0.5s;
+      transform-style: preserve-3d;
+    }
+    .fc-card.flipped { transform: rotateY(180deg); }
+    .fc-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow-y: auto;
+    }
+    .fc-front { align-items: center; text-align: center; gap: 12px; }
+    .fc-back { transform: rotateY(180deg); justify-content: flex-start; gap: 12px; }
+    .fc-title { font-size: 1.55rem; font-weight: 800; color: var(--primary); }
+
+    /* Recall */
+    .recall-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: var(--surface-2);
+      margin-bottom: 10px;
+    }
+    .recall-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .recall-blur {
+      filter: blur(7px);
+      user-select: none;
+      cursor: pointer;
+      transition: filter 0.2s;
+    }
+
+    /* Quiz */
+    .quiz-box { max-width: 740px; margin: 0 auto; }
+    .quiz-source-switch {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+      background: var(--surface-2);
+      padding: 5px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .quiz-source-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .quiz-source-btn:hover { color: var(--text); }
+    .quiz-source-btn.active {
+      background: var(--surface);
+      border-color: var(--primary);
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+    .quiz-ai-box {
+      background: var(--surface-2);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .quiz-option {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.93rem;
+      cursor: pointer;
+      margin-bottom: 9px;
+      transition: all 0.15s;
+      display: block;
+    }
+    .quiz-option:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
+    .quiz-option.correct { background: var(--success-soft); border-color: var(--success); color: var(--success); font-weight: 600; }
+    .quiz-option.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+
+    .review-list {
+      text-align: left;
+      margin-top: 18px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+    .review-item {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      font-size: 0.88rem;
+    }
+
+    .preview-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: var(--surface-2);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(15, 23, 42, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    .modal-lg { max-width: 860px; }
+    .media-stage {
+      width: 100%;
+      height: 460px;
+      background: #0b1120;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .media-stage iframe, .media-stage model-viewer {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+    .media-stage img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    @media (max-width: 860px) {
+      .study-layout { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .quiz-source-switch { grid-template-columns: 1fr; }
+      .media-stage { height: 340px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">🦴 Giải Phẫu Hệ Cơ</div>
+    <nav class="nav-tabs" aria-label="Điều hướng chính">
+      <button type="button" class="nav-tab active" data-action="switch-tab" data-tab="scanner">1. Thêm &amp; Quét AI</button>
+      <button type="button" class="nav-tab" data-action="switch-tab" data-tab="study">2. Danh sách &amp; Flashcard</button>
+      <button type="button" class="nav-tab" data-action="switch-tab" data-tab="quiz">3. Kiểm tra (Quiz)</button>
+    </nav>
+    <div class="header-actions">
+      <button type="button" class="btn btn-sm" data-action="open-settings" title="Cài đặt Gemini API">⚙️ API</button>
+      <button type="button" class="btn btn-sm" id="btnTheme" data-action="toggle-theme" title="Đổi giao diện Sáng/Tối">🌙</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- TAB 1: SCANNER & FORM -->
+  <section id="tab-scanner">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">✨ Quét văn bản giải phẫu bằng Gemini AI</div>
+        <div class="row">
+          <button type="button" class="btn btn-sm" data-action="fill-sample-text">📄 Dán đoạn văn mẫu</button>
+          <button type="button" class="btn btn-sm" data-action="clear-scan-text">Xóa văn bản</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="aiInputText">Dán đoạn văn từ giáo trình / ghi chú (có thể chứa 1 hoặc nhiều cơ cùng lúc):</label>
+        <textarea id="aiInputText" rows="6" placeholder="Ví dụ: Cơ sấp tròn thuộc lớp nông vùng cẳng tay trước, nguyên ủy từ mỏm trên lồi cầu trong xương cánh tay và mỏm vẹt xương trụ, bám tận vào mặt ngoài xương quay..."></textarea>
+      </div>
+      <div class="row">
+        <button type="button" class="btn btn-primary" id="btnScanAI" data-action="scan-ai">🤖 Quét bằng Gemini AI</button>
+        <span class="muted" id="aiModelBadge">Model: Tự động dò từ API Key</span>
+      </div>
+      <div id="aiStatusArea"></div>
+    </div>
+
+    <!-- AI Multi Preview -->
+    <div class="card hidden" id="aiPreviewCard">
+      <div class="card-header">
+        <div class="card-title" id="aiPreviewTitle">Kết quả AI phát hiện</div>
+        <div class="row">
+          <button type="button" class="btn btn-sm" data-action="preview-select-all">Chọn tất cả</button>
+          <button type="button" class="btn btn-success btn-sm" data-action="preview-save-selected">💾 Lưu các cơ đã chọn</button>
+          <button type="button" class="btn btn-sm" data-action="preview-close">Đóng</button>
+        </div>
+      </div>
+      <div id="aiPreviewList"></div>
+    </div>
+
+    <!-- Manual / Edit Form -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title" id="formTitle">➕ Thêm cơ thủ công / Chỉnh sửa</div>
+        <button type="button" class="btn btn-sm hidden" id="btnCancelEdit" data-action="cancel-edit">Hủy sửa</button>
+      </div>
+      <input type="hidden" id="editMuscleId" value="" />
+      <input type="hidden" id="fPendingCatPath" value="" />
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="fName">Tên cơ *</label>
+          <input type="text" id="fName" placeholder="VD: Cơ nhị đầu cánh tay" />
+        </div>
+        <div class="form-group">
+          <label for="fCategory">Nhóm / Vùng giải phẫu *</label>
+          <select id="fCategory"></select>
+          <div class="hint-inline hidden" id="fPendingCatNote"></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="fOrigin">Nguyên ủy</label>
+          <textarea id="fOrigin" rows="3" placeholder="Nơi cơ bắt đầu bám..."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="fInsertion">Bám tận</label>
+          <textarea id="fInsertion" rows="3" placeholder="Nơi cơ bám tận..."></textarea>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="fInnervation">Thần kinh chi phối</label>
+          <textarea id="fInnervation" rows="2" placeholder="VD: Thần kinh cơ bì (C5–C6)"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="fAction">Động tác</label>
+          <textarea id="fAction" rows="2" placeholder="VD: Gấp khuỷu, ngửa cẳng tay..."></textarea>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="fMediaUrl">Mô hình 3D (link Sketchfab, BioDigital, mã iframe, file .glb/.gltf) hoặc Link ảnh 2D</label>
+        <div class="row">
+          <input type="text" id="fMediaUrl" style="flex:1" placeholder="https://sketchfab.com/3d-models/... hoặc dán nguyên thẻ iframe hoặc link ảnh" />
+          <button type="button" class="btn btn-sm" data-action="preview-form-media">🧊 Xem trước 3D / Ảnh</button>
+        </div>
+      </div>
+      <div class="row">
+        <button type="button" class="btn btn-primary" data-action="save-muscle">💾 Lưu cơ này</button>
+        <button type="button" class="btn" data-action="reset-form">Làm trống form</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: LIST, TREE & FLASHCARD -->
+  <section id="tab-study" class="hidden">
+    <div class="study-layout">
+      <!-- Left: Category Tree -->
+      <aside class="tree-box">
+        <div class="card-header" style="margin-bottom:10px">
+          <div class="card-title" style="font-size:0.96rem">📁 Phân nhóm cơ</div>
+          <button type="button" class="btn btn-sm btn-primary" data-action="open-cat-modal" data-parent="">+ Nhóm gốc</button>
+        </div>
+        <div id="categoryTree"></div>
+      </aside>
+
+      <!-- Right: Toolbar + List or Flashcard -->
+      <div>
+        <div class="card">
+          <div class="row" style="justify-content:space-between; margin-bottom:12px;">
+            <div class="row" style="flex:1; min-width:220px;">
+              <input type="text" id="searchInput" placeholder="🔍 Tìm tên cơ, thần kinh, động tác..." style="flex:1" />
+            </div>
+            <div class="row">
+              <button type="button" class="btn btn-sm btn-primary" id="btnViewList" data-action="set-study-mode" data-mode="list">📋 Danh sách</button>
+              <button type="button" class="btn btn-sm" id="btnViewFlashcard" data-action="set-study-mode" data-mode="flashcard">🃏 Flashcard</button>
+            </div>
+          </div>
+          <div class="row" style="justify-content:space-between;">
+            <div class="muted" id="studySummary">Đang hiển thị 0 cơ</div>
+            <div class="row">
+              <button type="button" class="btn btn-sm" data-action="export-json">⬇️ Xuất data.json</button>
+              <button type="button" class="btn btn-sm" data-action="trigger-import">⬆️ Nhập JSON</button>
+              <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" />
+            </div>
+          </div>
+        </div>
+
+        <!-- List Mode -->
+        <div id="studyListArea"></div>
+
+        <!-- Flashcard Mode -->
+        <div id="studyFlashcardArea" class="hidden">
+          <div class="card fc-container">
+            <div class="row" style="justify-content:space-between; margin-bottom:12px;">
+              <div class="row">
+                <button type="button" class="btn btn-sm btn-primary" id="btnFc3D" data-action="set-fc-style" data-style="flip">Lật thẻ 3D</button>
+                <button type="button" class="btn btn-sm" id="btnFcRecall" data-action="set-fc-style" data-style="recall">Ẩn từng mục tự nhẩm</button>
+              </div>
+              <label style="display:flex; align-items:center; gap:6px; margin:0; cursor:pointer;">
+                <input type="checkbox" id="chkFcShowRegion" checked /> Hiện gợi ý nhóm
+              </label>
+            </div>
+            <div id="fcStage"></div>
+            <div class="row" style="justify-content:space-between; margin-top:16px;">
+              <button type="button" class="btn" data-action="fc-prev">← Thẻ trước</button>
+              <div class="row">
+                <span class="muted" id="fcCounter">0 / 0</span>
+                <button type="button" class="btn btn-sm" data-action="fc-shuffle">🔀 Xáo trộn</button>
+              </div>
+              <button type="button" class="btn" data-action="fc-next">Thẻ sau →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: QUIZ -->
+  <section id="tab-quiz" class="hidden">
+    <div class="card quiz-box" id="quizSetupCard">
+      <div class="card-header" style="margin-bottom:10px;">
+        <div class="card-title">📝 Cấu hình bài kiểm tra</div>
+        <span class="muted hidden" id="quizAiModelBadge">Model: Tự động dò từ API Key</span>
+      </div>
+
+      <div class="quiz-source-switch" role="tablist" aria-label="Nguồn câu hỏi kiểm tra">
+        <button type="button" class="quiz-source-btn active" id="quizSourceLocalBtn" data-action="set-quiz-source" data-source="local">
+          ⚡ Dữ liệu cơ đã lưu (nhanh, offline)
+        </button>
+        <button type="button" class="quiz-source-btn" id="quizSourceAiBtn" data-action="set-quiz-source" data-source="ai">
+          🤖 AI tạo câu hỏi (Gemini API)
+        </button>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="quizCategory">Phạm vi nhóm cơ</label>
+          <select id="quizCategory"></select>
+        </div>
+        <div class="form-group" id="quizModeGroup">
+          <label for="quizMode">Chế độ kiểm tra</label>
+          <select id="quizMode">
+            <option value="mcq">Trắc nghiệm 4 đáp án (xuôi &amp; ngược)</option>
+            <option value="fill">Điền từ / Tự kiểm tra đáp án</option>
+          </select>
+        </div>
+        <div class="form-group hidden" id="quizCountAiHolder">
+          <label for="quizAiDifficulty">Độ khó câu hỏi AI</label>
+          <select id="quizAiDifficulty">
+            <option value="easy">Cơ bản (nền tảng dễ nhớ)</option>
+            <option value="medium" selected>Trung bình (chuẩn thi Y)</option>
+            <option value="hard">Khó / Bẫy thi &amp; phân biệt sâu</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- AI Quiz Options -->
+      <div class="quiz-ai-box hidden" id="quizAiConfigBox">
+        <div class="form-group">
+          <label for="quizAiStyle">Dạng câu hỏi do AI tạo</label>
+          <select id="quizAiStyle">
+            <option value="mixed" selected>Trộn lý thuyết giải phẫu &amp; ca lâm sàng (4 đáp án)</option>
+            <option value="facts">Bám sát Nguyên ủy – Bám tận – Thần kinh – Động tác (4 đáp án)</option>
+            <option value="clinical">Tình huống lâm sàng / Tổn thương thần kinh (4 đáp án)</option>
+            <option value="fill">Tự luận ngắn / Điền đáp án (AI kèm lời giải chuẩn)</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:8px;">
+          <label for="quizAiTopic">Chủ đề hoặc ghi chú bổ sung (tùy chọn)</label>
+          <textarea id="quizAiTopic" rows="2" placeholder="VD: Tập trung vào so sánh thần kinh giữa và thần kinh trụ, cơ nào gấp khớp cổ tay... (hoặc dán thêm đoạn giáo trình)"></textarea>
+        </div>
+        <div class="row" style="justify-content:space-between;">
+          <span class="muted" id="quizAiContextInfo">AI sẽ dựa vào danh sách cơ trong nhóm đang chọn để tạo đề.</span>
+          <button type="button" class="btn btn-sm" data-action="open-settings">⚙️ Cài đặt API</button>
+        </div>
+      </div>
+
+      <div class="form-group" style="max-width:260px;">
+        <label for="quizCount">Số câu hỏi</label>
+        <select id="quizCount">
+          <option value="5">5 câu</option>
+          <option value="10" selected>10 câu</option>
+          <option value="15">15 câu</option>
+          <option value="20">20 câu</option>
+          <option value="999">Tất cả (AI: tối đa 20)</option>
+        </select>
+      </div>
+      <div class="row">
+        <button type="button" class="btn btn-primary" id="btnStartQuiz" data-action="start-quiz">🚀 Bắt đầu làm bài</button>
+      </div>
+      <div id="quizSetupMsg"></div>
+    </div>
+
+    <div class="card quiz-box hidden" id="quizPlayCard">
+      <div class="row" style="justify-content:space-between; margin-bottom:12px;">
+        <div class="row">
+          <span class="badge" id="quizProgress">Câu 1 / 10</span>
+          <span class="badge badge-ai hidden" id="quizAiBadge">🤖 AI tạo</span>
+        </div>
+        <span class="muted" id="quizScoreLive">Điểm: 0</span>
+      </div>
+      <div id="quizQuestionArea"></div>
+      <div id="quizFeedbackArea"></div>
+      <div class="row" style="justify-content:space-between; margin-top:14px;">
+        <button type="button" class="btn btn-sm" data-action="quit-quiz">Thoát bài</button>
+        <button type="button" class="btn btn-primary hidden" id="btnQuizNext" data-action="quiz-next">Câu tiếp theo →</button>
+      </div>
+    </div>
+
+    <div class="card quiz-box hidden" id="quizResultCard">
+      <div style="text-align:center; padding:12px 0;">
+        <div style="font-size:2rem; font-weight:800; color:var(--primary);" id="quizFinalScore">0 / 0</div>
+        <p class="muted" id="quizFinalNote" style="margin:8px 0 18px;"></p>
+        <div class="row" style="justify-content:center;">
+          <button type="button" class="btn btn-primary" data-action="quiz-retry-same">🔁 Làm lại đề này</button>
+          <button type="button" class="btn btn-success hidden" id="btnQuizRegenAI" data-action="quiz-regen-ai">🤖 Tạo đề mới bằng AI</button>
+          <button type="button" class="btn" data-action="quit-quiz">Đổi cấu hình</button>
+        </div>
+      </div>
+      <div id="quizReviewArea"></div>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL: SETTINGS -->
+<div class="modal-backdrop hidden" id="settingsModal">
+  <div class="modal">
+    <div class="card-header">
+      <div class="card-title">⚙️ Cài đặt Gemini API</div>
+      <button type="button" class="btn btn-sm" data-action="close-modal" data-modal="settingsModal">✕</button>
+    </div>
+
+    <div class="form-group">
+      <label for="cfgApiKey">Gemini API Key (chỉ lưu trong trình duyệt này)</label>
+      <div class="row">
+        <input type="password" id="cfgApiKey" style="flex:1" placeholder="AIza..." autocomplete="off" spellcheck="false" />
+        <button type="button" class="btn btn-sm" data-action="toggle-secret" data-target="cfgApiKey">Hiện/Ẩn</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="cfgModel">Model Gemini</label>
+      <div class="row">
+        <select id="cfgModel" style="flex:1">
+          <option value="auto">Tự động chọn model khả dụng (khuyên dùng)</option>
+          <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+          <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+        </select>
+        <button type="button" class="btn btn-sm" id="btnFetchModels" data-action="fetch-models">🔄 Tải Model từ Key</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="cfgCustomModel">Hoặc nhập tên model thủ công (tùy chọn)</label>
+      <input type="text" id="cfgCustomModel" placeholder="Để trống nếu dùng mục chọn ở trên" autocomplete="off" spellcheck="false" />
+    </div>
+    <div class="form-group">
+      <label for="cfgApiBase">Base URL / Proxy tùy chọn (để trống nếu gọi trực tiếp Google)</label>
+      <input type="url" id="cfgApiBase" placeholder="Mặc định: https://generativelanguage.googleapis.com" autocomplete="off" spellcheck="false" />
+    </div>
+    <div id="apiConfigMsg"></div>
+    <div class="row" style="justify-content:space-between; margin-top:14px;">
+      <button type="button" class="btn btn-sm" id="btnTestApi" data-action="test-api">🔌 Kiểm tra kết nối</button>
+      <div class="row">
+        <button type="button" class="btn" data-action="close-modal" data-modal="settingsModal">Đóng</button>
+        <button type="button" class="btn btn-primary" data-action="save-api-settings">💾 Lưu cài đặt AI</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CATEGORY ADD / EDIT -->
+<div class="modal-backdrop hidden" id="catModal">
+  <div class="modal" style="max-width:460px;">
+    <div class="card-header">
+      <div class="card-title" id="catModalTitle">Thêm nhóm mới</div>
+      <button type="button" class="btn btn-sm" data-action="close-modal" data-modal="catModal">✕</button>
+    </div>
+    <input type="hidden" id="catEditId" value="" />
+    <div class="form-group">
+      <label for="catNameInput">Tên nhóm *</label>
+      <input type="text" id="catNameInput" placeholder="VD: Lớp nông, Vùng cẳng tay trước..." />
+    </div>
+    <div class="form-group">
+      <label for="catParentSelect">Thuộc nhóm cha</label>
+      <select id="catParentSelect"></select>
+    </div>
+    <div class="row" style="justify-content:flex-end; margin-top:14px;">
+      <button type="button" class="btn" data-action="close-modal" data-modal="catModal">Hủy</button>
+      <button type="button" class="btn btn-primary" data-action="save-category">Lưu nhóm</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: 3D / IMAGE VIEWER -->
+<div class="modal-backdrop hidden" id="mediaModal">
+  <div class="modal modal-lg">
+    <div class="card-header">
+      <div class="card-title" id="mediaModalTitle">🧊 Mô hình 3D / Hình ảnh</div>
+      <button type="button" class="btn btn-sm" data-action="close-modal" data-modal="mediaModal">✕</button>
+    </div>
+    <div class="media-stage" id="mediaStage"></div>
+    <p class="muted" id="mediaHint" style="margin-top:8px;"></p>
+  </div>
+</div>
+
+<div id="toast" class="hidden"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ===================== CẤU HÌNH MẶC ĐỊNH =====================
+  var DEFAULT_MODEL = "auto";
+  var DEFAULT_API_BASE = "https://generativelanguage.googleapis.com";
+  var LEGACY_BAD_DEFAULTS = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-helium"];
+  var QUIZ_AI_BATCH_SIZE = 5;
+  var QUIZ_AI_MAX_CONTEXT_MUSCLES = 25;
+
+  var KEY_DATA = "myology_app_data_v3";
+  var KEY_SETTINGS = "myology_app_settings_v4";
+  var KEY_THEME = "myology_app_theme";
+  var KEY_REMOTE_SIG = "myology_last_remote_sig_v2";
+
+  var DEFAULT_CATEGORIES = [
+    { id: "cat_upper", name: "Chi trên", parentId: null },
+    { id: "cat_shoulder", name: "Vùng vai & Cánh tay", parentId: "cat_upper" },
+    { id: "cat_ant_forearm", name: "Vùng cẳng tay trước", parentId: "cat_upper" },
+    { id: "cat_ant_sup", name: "Lớp nông", parentId: "cat_ant_forearm" },
+    { id: "cat_ant_mid", name: "Lớp giữa", parentId: "cat_ant_forearm" },
+    { id: "cat_ant_deep", name: "Lớp sâu", parentId: "cat_ant_forearm" },
+    { id: "cat_lower", name: "Chi dưới", parentId: null },
+    { id: "cat_head", name: "Đầu mặt cổ", parentId: null },
+    { id: "cat_trunk", name: "Thân mình", parentId: null }
+  ];
+
+  var DEFAULT_MUSCLES = [
+    {
+      id: "m_biceps",
+      name: "Cơ nhị đầu cánh tay",
+      categoryId: "cat_shoulder",
+      origin: "Đầu dài: củ trên ổ chảo xương vai. Đầu ngắn: đỉnh mỏm quạ xương vai.",
+      insertion: "Lồi củ xương quay và cân cơ nhị đầu cánh tay vào mạc cẳng tay.",
+      innervation: "Thần kinh cơ bì (C5–C6).",
+      action: "Ngửa cẳng tay mạnh khi khuỷu gấp; gấp khuỷu; gấp vai yếu.",
+      mediaUrl: ""
+    },
+    {
+      id: "m_deltoid",
+      name: "Cơ delta",
+      categoryId: "cat_shoulder",
+      origin: "1/3 ngoài bờ trước xương đòn, bờ ngoài mỏm cùng vai, bờ dưới gai vai.",
+      insertion: "Lồi củ delta ở mặt ngoài thân xương cánh tay.",
+      innervation: "Thần kinh nách (C5–C6).",
+      action: "Bó giữa: dạng cánh tay (15°–90°). Bó trước: gấp và xoay trong. Bó sau: duỗi và xoay ngoài.",
+      mediaUrl: ""
+    },
+    {
+      id: "m_pronator_teres",
+      name: "Cơ sấp tròn",
+      categoryId: "cat_ant_sup",
+      origin: "Đầu cánh tay: mỏm trên lồi cầu trong xương cánh tay. Đầu trụ: mỏm vẹt xương trụ.",
+      insertion: "Phần giữa mặt ngoài thân xương quay.",
+      innervation: "Thần kinh giữa (C6–C7).",
+      action: "Sấp cẳng tay và gấp khuỷu yếu.",
+      mediaUrl: ""
+    },
+    {
+      id: "m_quadriceps",
+      name: "Cơ tứ đầu đùi",
+      categoryId: "cat_lower",
+      origin: "Cơ thẳng đùi: gai chậu trước dưới & bờ trên ổ cối. Các cơ rộng (ngoài, trong, giữa): thân xương đùi.",
+      insertion: "Xương bánh chè và qua dây chằng bánh chè bám vào lồi củ chày.",
+      innervation: "Thần kinh đùi (L2–L4).",
+      action: "Duỗi cẳng chân tại khớp gối; riêng cơ thẳng đùi còn gấp đùi tại khớp hông.",
+      mediaUrl: ""
+    }
+  ];
+
+  // ===================== STATE =====================
+  var state = {
+    categories: [],
+    muscles: [],
+    updatedAt: 0,
+    settings: {
+      apiKey: "",
+      model: DEFAULT_MODEL,
+      customModel: "",
+      apiBase: ""
+    },
+    autoResolvedModel: "",
+    autoResolvedForKey: "",
+    activeTab: "scanner",
+    selectedCatId: "ALL",
+    collapsedCats: {},
+    studyMode: "list",
+    fcStyle: "flip",
+    fcIndex: 0,
+    fcFlipped: false,
+    fcOrder: [],
+    aiPreviewItems: [],
+    quizSource: "local",
+    quiz: null,
+    modelViewerLoaded: false
+  };
+
+  // ===================== HELPERS =====================
+  function $(id) { return document.getElementById(id); }
+
+  function uid(prefix) {
+    return (prefix || "id") + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+  }
+
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function sleep(ms) {
+    return new Promise(function (resolve) { setTimeout(resolve, ms); });
+  }
+
+  function cleanApiKey(raw) {
+    return String(raw || "")
+      .replace(/[\u200B-\u200D\uFEFF]/g, "")
+      .trim()
+      .replace(/^["'`]+|["'`]+$/g, "")
+      .replace(/\s+/g, "");
+  }
+
+  function validateApiKeyOrThrow(rawKey) {
+    var apiKey = cleanApiKey(rawKey);
+    if (!apiKey) {
+      var noKeyErr = new Error("Chưa có Gemini API Key. Bấm nút ⚙️ API ở góc trên phải để thêm API Key.");
+      noKeyErr.isNoKey = true;
+      throw noKeyErr;
+    }
+    if (/[^\x21-\x7E]/.test(apiKey)) {
+      var badKeyErr = new Error("API Key chứa ký tự đặc biệt/có dấu không hợp lệ. Vui lòng dán lại đúng key từ Google AI Studio.");
+      badKeyErr.isNoKey = true;
+      throw badKeyErr;
+    }
+    return apiKey;
+  }
+
+  function getApiBase(overrideBase) {
+    var custom = String(typeof overrideBase === "string" ? overrideBase : (state.settings.apiBase || ""))
+      .trim()
+      .replace(/\/+$/, "");
+    if (custom && /^https?:\/\//i.test(custom)) return custom;
+    return DEFAULT_API_BASE;
+  }
+
+  function simpleHash(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
+    }
+    return (h >>> 0).toString(36) + "_" + str.length;
+  }
+
+  function isSafeUrl(url) {
+    var u = String(url || "").trim();
+    if (!u) return false;
+    return /^(https?:\/\/|\/|\.\/|\.\.\/)/i.test(u);
+  }
+
+  var toastTimer = null;
+  function showToast(msg) {
+    var el = $("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.add("hidden"); }, 3600);
+  }
+
+  function setAlert(containerId, type, msg) {
+    var el = $(containerId);
+    if (!el) return;
+    if (!msg) { el.innerHTML = ""; return; }
+    el.innerHTML = '<div class="alert alert-' + type + '">' + esc(msg) + '</div>';
+  }
+
+  function setAlertHtml(containerId, type, htmlContent) {
+    var el = $(containerId);
+    if (!el) return;
+    if (!htmlContent) { el.innerHTML = ""; return; }
+    el.innerHTML = '<div class="alert alert-' + type + '">' + htmlContent + '</div>';
+  }
+
+  // ===================== DATA LOAD / SAVE =====================
+  function loadLocalData() {
+    try {
+      var rawCfg = localStorage.getItem(KEY_SETTINGS) || localStorage.getItem("myology_app_settings_v3");
+      if (rawCfg) {
+        var parsedCfg = JSON.parse(rawCfg);
+        if (parsedCfg && typeof parsedCfg === "object") {
+          state.settings.apiKey = cleanApiKey(parsedCfg.apiKey || "");
+          var savedModel = String(parsedCfg.model || DEFAULT_MODEL).trim();
+          // Nếu bản cũ từng lưu model mặc định chưa xác thực thì chuyển về auto để tự dò đúng model khả dụng
+          if (!savedModel || LEGACY_BAD_DEFAULTS.indexOf(savedModel) !== -1) {
+            state.settings.model = DEFAULT_MODEL;
+          } else {
+            state.settings.model = savedModel;
+          }
+          state.settings.customModel = String(parsedCfg.customModel || "").trim();
+          state.settings.apiBase = String(parsedCfg.apiBase || "").trim();
+        }
+      }
+    } catch (e) {}
+
+    var loaded = false;
+    try {
+      var raw = localStorage.getItem(KEY_DATA);
+      if (raw) {
+        var d = JSON.parse(raw);
+        if (d && Array.isArray(d.muscles)) {
+          state.categories = Array.isArray(d.categories) && d.categories.length
+            ? sanitizeCategories(d.categories)
+            : JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+          state.muscles = sanitizeMuscles(d.muscles);
+          state.updatedAt = Number(d.updatedAt) || 0;
+          loaded = true;
+        }
+      }
+    } catch (e) {}
+
+    if (!loaded) {
+      state.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+      state.muscles = JSON.parse(JSON.stringify(DEFAULT_MUSCLES));
+      state.updatedAt = 0;
+    }
+  }
+
+  function sanitizeCategories(list) {
+    var ids = {};
+    list.forEach(function (c) { if (c && c.id) ids[c.id] = true; });
+    return list.filter(function (c) { return c && c.id && c.name; }).map(function (c) {
+      var pid = c.parentId || null;
+      if (pid === c.id || (pid && !ids[pid])) pid = null;
+      return { id: String(c.id), name: String(c.name).trim(), parentId: pid };
+    });
+  }
+
+  function sanitizeMuscles(list) {
+    var validCatIds = {};
+    for (var i = 0; i < state.categories.length; i++) validCatIds[state.categories[i].id] = true;
+    var fallbackCat = state.categories[0] ? state.categories[0].id : "cat_upper";
+    return list.map(function (m) {
+      var cid = m.categoryId;
+      if (!cid || !validCatIds[cid]) {
+        cid = findOrCreatePath(m.region || m.categoryPath || "") || fallbackCat;
+      }
+      return {
+        id: m.id || uid("m"),
+        name: String(m.name || "Chưa đặt tên").trim(),
+        categoryId: cid,
+        origin: String(m.origin || "").trim(),
+        insertion: String(m.insertion || "").trim(),
+        innervation: String(m.innervation || "").trim(),
+        action: String(m.action || "").trim(),
+        mediaUrl: String(m.mediaUrl || "").trim()
+      };
+    });
+  }
+
+  function saveLocalData() {
+    state.updatedAt = Date.now();
+    try {
+      localStorage.setItem(KEY_DATA, JSON.stringify({
+        categories: state.categories,
+        muscles: state.muscles,
+        updatedAt: state.updatedAt
+      }));
+    } catch (e) {}
+  }
+
+  function saveSettings() {
+    try {
+      localStorage.setItem(KEY_SETTINGS, JSON.stringify(state.settings));
+    } catch (e) {}
+    updateModelBadge();
+  }
+
+  function getActiveModel() {
+    var custom = (state.settings.customModel || "").trim();
+    if (custom) return custom;
+    return state.settings.model || DEFAULT_MODEL;
+  }
+
+  function updateModelBadge() {
+    var active = getActiveModel();
+    var text;
+    if (active === "auto") {
+      text = state.autoResolvedModel
+        ? "Model: " + state.autoResolvedModel + " (tự dò)"
+        : "Model: Tự động dò từ API Key";
+    } else {
+      text = "Model: " + active;
+    }
+    var el1 = $("aiModelBadge");
+    var el2 = $("quizAiModelBadge");
+    if (el1) el1.textContent = text;
+    if (el2) el2.textContent = text;
+  }
+
+  // Tự động tải và đồng bộ data.json an toàn (tránh ghi đè thay đổi mới ở trình duyệt)
+  async function loadStaticDataJson() {
+    if (!location.protocol.startsWith("http")) return;
+    try {
+      var resp = await fetch("./data.json?t=" + Date.now(), { cache: "no-store" });
+      if (!resp.ok) return;
+      var rawText = await resp.text();
+      if (!rawText || !rawText.trim()) return;
+
+      var remote = JSON.parse(rawText);
+      var remoteMuscles = Array.isArray(remote)
+        ? remote
+        : (remote && Array.isArray(remote.muscles) ? remote.muscles : null);
+      if (!remoteMuscles) return;
+
+      var remoteCats = (!Array.isArray(remote) && Array.isArray(remote.categories) && remote.categories.length)
+        ? sanitizeCategories(remote.categories)
+        : null;
+
+      var remoteSig = simpleHash(rawText);
+      var remoteUpdatedAt = (!Array.isArray(remote) && Number(remote.updatedAt)) || 0;
+      var lastRemoteSig = "";
+      try { lastRemoteSig = localStorage.getItem(KEY_REMOTE_SIG) || ""; } catch (e) {}
+
+      var shouldSync = false;
+      if (state.updatedAt === 0) {
+        shouldSync = true;
+      } else if (remoteUpdatedAt > state.updatedAt) {
+        shouldSync = true;
+      } else if (lastRemoteSig && remoteSig !== lastRemoteSig && remoteUpdatedAt === 0) {
+        shouldSync = true;
+      }
+
+      if (shouldSync) {
+        if (remoteCats) {
+          state.categories = remoteCats;
+        } else if (!state.categories.length) {
+          state.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+        }
+        state.muscles = sanitizeMuscles(remoteMuscles);
+        state.updatedAt = remoteUpdatedAt || Date.now();
+        try {
+          localStorage.setItem(KEY_DATA, JSON.stringify({
+            categories: state.categories,
+            muscles: state.muscles,
+            updatedAt: state.updatedAt
+          }));
+          localStorage.setItem(KEY_REMOTE_SIG, remoteSig);
+        } catch (e) {}
+        populateCategorySelects();
+        renderStudy();
+        updateQuizAiContextInfo();
+      }
+    } catch (e) {}
+  }
+
+  // ===================== CATEGORY TREE HELPERS =====================
+  function getCategoryById(id) {
+    for (var i = 0; i < state.categories.length; i++) {
+      if (state.categories[i].id === id) return state.categories[i];
+    }
+    return null;
+  }
+
+  function getCategoryPath(catId) {
+    var parts = [];
+    var cur = getCategoryById(catId);
+    var guard = 0;
+    while (cur && guard < 15) {
+      parts.unshift(cur.name);
+      cur = cur.parentId ? getCategoryById(cur.parentId) : null;
+      guard++;
+    }
+    return parts.join(" › ") || "Chưa phân nhóm";
+  }
+
+  function getDescendantIds(catId) {
+    var result = [catId];
+    var queue = [catId];
+    while (queue.length) {
+      var cur = queue.shift();
+      for (var i = 0; i < state.categories.length; i++) {
+        if (state.categories[i].parentId === cur && result.indexOf(state.categories[i].id) === -1) {
+          result.push(state.categories[i].id);
+          queue.push(state.categories[i].id);
+        }
+      }
+    }
+    return result;
+  }
+
+  function countMusclesInCat(catId) {
+    if (catId === "ALL") return state.muscles.length;
+    var ids = getDescendantIds(catId);
+    var c = 0;
+    for (var i = 0; i < state.muscles.length; i++) {
+      if (ids.indexOf(state.muscles[i].categoryId) !== -1) c++;
+    }
+    return c;
+  }
+
+  function findExistingCategoryByPath(pathStr) {
+    if (!pathStr || !String(pathStr).trim()) return null;
+    var parts = String(pathStr).split(/[>›\/|]/).map(function (s) { return s.trim(); }).filter(Boolean);
+    if (!parts.length) return null;
+
+    var parentId = null;
+    for (var i = 0; i < parts.length; i++) {
+      var nameLower = parts[i].toLowerCase();
+      var found = null;
+      for (var j = 0; j < state.categories.length; j++) {
+        var c = state.categories[j];
+        if ((c.parentId || null) === parentId && c.name.trim().toLowerCase() === nameLower) {
+          found = c;
+          break;
+        }
+      }
+      if (!found) return null;
+      parentId = found.id;
+    }
+    return parentId;
+  }
+
+  function findOrCreatePath(pathStr) {
+    if (!pathStr || !String(pathStr).trim()) return state.categories[0] ? state.categories[0].id : null;
+    var parts = String(pathStr).split(/[>›\/|]/).map(function (s) { return s.trim(); }).filter(Boolean);
+    if (!parts.length) return state.categories[0] ? state.categories[0].id : null;
+
+    var parentId = null;
+    for (var i = 0; i < parts.length; i++) {
+      var nameLower = parts[i].toLowerCase();
+      var found = null;
+      for (var j = 0; j < state.categories.length; j++) {
+        var c = state.categories[j];
+        if ((c.parentId || null) === parentId && c.name.trim().toLowerCase() === nameLower) {
+          found = c;
+          break;
+        }
+      }
+      if (!found) {
+        found = { id: uid("cat"), name: parts[i], parentId: parentId };
+        state.categories.push(found);
+      }
+      parentId = found.id;
+    }
+    return parentId;
+  }
+
+  function getFlattenedCategories(parentId, depth, excludeIds) {
+    var out = [];
+    for (var i = 0; i < state.categories.length; i++) {
+      var c = state.categories[i];
+      if ((c.parentId || null) === (parentId || null)) {
+        if (excludeIds && excludeIds.indexOf(c.id) !== -1) continue;
+        out.push({ id: c.id, name: c.name, depth: depth, path: getCategoryPath(c.id) });
+        out = out.concat(getFlattenedCategories(c.id, depth + 1, excludeIds));
+      }
+    }
+    return out;
+  }
+
+  function populateCategorySelects() {
+    var flat = getFlattenedCategories(null, 0, null);
+    var opts = flat.map(function (c) {
+      var indent = "";
+      for (var k = 0; k < c.depth; k++) indent += "— ";
+      return '<option value="' + esc(c.id) + '">' + indent + esc(c.name) + '</option>';
+    }).join("");
+
+    var fCat = $("fCategory");
+    if (fCat) {
+      var prev = fCat.value;
+      fCat.innerHTML = opts;
+      if (prev && getCategoryById(prev)) fCat.value = prev;
+    }
+
+    var qCat = $("quizCategory");
+    if (qCat) {
+      var qPrev = qCat.value;
+      qCat.innerHTML = '<option value="ALL">Tất cả các cơ (' + state.muscles.length + ')</option>' +
+        flat.map(function (c) {
+          var indent = "";
+          for (var k = 0; k < c.depth; k++) indent += "— ";
+          return '<option value="' + esc(c.id) + '">' + indent + esc(c.name) + ' (' + countMusclesInCat(c.id) + ')</option>';
+        }).join("");
+      if (qPrev && (qPrev === "ALL" || getCategoryById(qPrev))) qCat.value = qPrev;
+    }
+    updateQuizAiContextInfo();
+  }
+
+  function updateQuizAiContextInfo() {
+    var info = $("quizAiContextInfo");
+    var qCat = $("quizCategory");
+    if (!info || !qCat) return;
+    var catId = qCat.value || "ALL";
+    var cnt = countMusclesInCat(catId);
+    if (cnt === 0) {
+      info.textContent = "Nhóm này chưa có cơ nào — hãy nhập chủ đề/ghi chú để AI tự tạo câu hỏi.";
+    } else if (cnt > QUIZ_AI_MAX_CONTEXT_MUSCLES) {
+      info.textContent = "Có " + cnt + " cơ — AI sẽ lấy ngẫu nhiên " + QUIZ_AI_MAX_CONTEXT_MUSCLES + " cơ rút gọn để tạo đề nhanh và ổn định.";
+    } else {
+      info.textContent = "AI sẽ bám sát " + cnt + " cơ đã lưu trong nhóm này để soạn câu hỏi.";
+    }
+  }
+
+  // ===================== RENDER TREE & LIST =====================
+  function renderTree() {
+    var box = $("categoryTree");
+    if (!box) return;
+
+    var html = '<div class="tree-node">' +
+      '<div class="tree-row ' + (state.selectedCatId === "ALL" ? "active" : "") + '" data-action="select-cat" data-id="ALL">' +
+        '<span class="tree-toggle">📚</span>' +
+        '<span class="tree-name">Tất cả cơ</span>' +
+        '<span class="tree-count">' + state.muscles.length + '</span>' +
+      '</div></div>';
+
+    function buildBranch(parentId) {
+      var children = state.categories.filter(function (c) { return (c.parentId || null) === parentId; });
+      if (!children.length) return "";
+      var s = "";
+      for (var i = 0; i < children.length; i++) {
+        var c = children[i];
+        var sub = state.categories.filter(function (x) { return x.parentId === c.id; });
+        var hasSub = sub.length > 0;
+        var collapsed = !!state.collapsedCats[c.id];
+        var active = state.selectedCatId === c.id ? "active" : "";
+        s += '<div class="tree-node">';
+        s += '<div class="tree-row ' + active + '" data-action="select-cat" data-id="' + esc(c.id) + '">';
+        if (hasSub) {
+          s += '<button type="button" class="tree-toggle" data-action="toggle-cat" data-id="' + esc(c.id) + '">' + (collapsed ? "▶" : "▼") + '</button>';
+        } else {
+          s += '<span class="tree-toggle">•</span>';
+        }
+        s += '<span class="tree-name" title="' + esc(c.name) + '">' + esc(c.name) + '</span>';
+        s += '<span class="tree-count">' + countMusclesInCat(c.id) + '</span>';
+        s += '<span class="tree-actions">';
+        s += '<button type="button" class="tree-act-btn" title="Thêm nhóm con" data-action="open-cat-modal" data-parent="' + esc(c.id) + '">+</button>';
+        s += '<button type="button" class="tree-act-btn" title="Đổi tên / chuyển cha" data-action="edit-cat" data-id="' + esc(c.id) + '">✎</button>';
+        s += '<button type="button" class="tree-act-btn" title="Xóa nhóm" data-action="delete-cat" data-id="' + esc(c.id) + '">🗑</button>';
+        s += '</span></div>';
+        if (hasSub && !collapsed) {
+          s += '<div class="tree-children">' + buildBranch(c.id) + '</div>';
+        }
+        s += '</div>';
+      }
+      return s;
+    }
+
+    html += buildBranch(null);
+    box.innerHTML = html;
+  }
+
+  function getFilteredMuscles() {
+    var q = ($("searchInput") ? $("searchInput").value : "").trim().toLowerCase();
+    var allowedCats = state.selectedCatId === "ALL" ? null : getDescendantIds(state.selectedCatId);
+    return state.muscles.filter(function (m) {
+      if (allowedCats && allowedCats.indexOf(m.categoryId) === -1) return false;
+      if (!q) return true;
+      var hay = (m.name + " " + m.origin + " " + m.insertion + " " + m.innervation + " " + m.action + " " + getCategoryPath(m.categoryId)).toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+  }
+
+  function renderStudy() {
+    renderTree();
+    var list = getFilteredMuscles();
+    var sumEl = $("studySummary");
+    if (sumEl) {
+      var label = state.selectedCatId === "ALL" ? "Tất cả" : getCategoryPath(state.selectedCatId);
+      sumEl.textContent = label + " — " + list.length + " cơ";
+    }
+
+    $("btnViewList").classList.toggle("btn-primary", state.studyMode === "list");
+    $("btnViewFlashcard").classList.toggle("btn-primary", state.studyMode === "flashcard");
+    $("studyListArea").classList.toggle("hidden", state.studyMode !== "list");
+    $("studyFlashcardArea").classList.toggle("hidden", state.studyMode !== "flashcard");
+
+    if (state.studyMode === "list") {
+      renderMuscleList(list);
+    } else {
+      syncFlashcardOrder(list);
+      renderFlashcard();
+    }
+  }
+
+  function renderMuscleList(list) {
+    var area = $("studyListArea");
+    if (!list.length) {
+      area.innerHTML = '<div class="card" style="text-align:center; padding:32px;"><p class="muted">Không có cơ nào trong nhóm hoặc từ khóa này.</p></div>';
+      return;
+    }
+    var html = '<div class="muscle-grid">';
+    for (var i = 0; i < list.length; i++) {
+      var m = list[i];
+      html += '<div class="muscle-card">' +
+        '<div><span class="badge">' + esc(getCategoryPath(m.categoryId)) + '</span></div>' +
+        '<h3 style="font-size:1.08rem;">' + esc(m.name) + '</h3>' +
+        '<div class="field-item"><div class="field-label">Nguyên ủy</div><div>' + esc(m.origin || "—") + '</div></div>' +
+        '<div class="field-item"><div class="field-label">Bám tận</div><div>' + esc(m.insertion || "—") + '</div></div>' +
+        '<div class="field-item"><div class="field-label">Thần kinh chi phối</div><div>' + esc(m.innervation || "—") + '</div></div>' +
+        '<div class="field-item"><div class="field-label">Động tác</div><div>' + esc(m.action || "—") + '</div></div>' +
+        '<div class="muscle-card-footer">' +
+          (m.mediaUrl ? '<button type="button" class="btn btn-sm btn-primary" data-action="open-media" data-id="' + esc(m.id) + '">🧊 Xem 3D / Ảnh</button>' : '<span></span>') +
+          '<div class="row">' +
+            '<button type="button" class="btn btn-sm" data-action="edit-muscle" data-id="' + esc(m.id) + '">✎ Sửa</button>' +
+            '<button type="button" class="btn btn-sm btn-danger" data-action="delete-muscle" data-id="' + esc(m.id) + '">Xóa</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }
+    html += '</div>';
+    area.innerHTML = html;
+  }
+
+  // ===================== FLASHCARD =====================
+  function syncFlashcardOrder(list) {
+    var ids = list.map(function (m) { return m.id; });
+    var kept = state.fcOrder.filter(function (id) { return ids.indexOf(id) !== -1; });
+    for (var i = 0; i < ids.length; i++) {
+      if (kept.indexOf(ids[i]) === -1) kept.push(ids[i]);
+    }
+    state.fcOrder = kept;
+    if (state.fcIndex >= state.fcOrder.length) state.fcIndex = 0;
+  }
+
+  function getCurrentFcMuscle() {
+    if (!state.fcOrder.length) return null;
+    var id = state.fcOrder[state.fcIndex];
+    for (var i = 0; i < state.muscles.length; i++) {
+      if (state.muscles[i].id === id) return state.muscles[i];
+    }
+    return null;
+  }
+
+  function renderFlashcard() {
+    var stage = $("fcStage");
+    var counter = $("fcCounter");
+    $("btnFc3D").classList.toggle("btn-primary", state.fcStyle === "flip");
+    $("btnFcRecall").classList.toggle("btn-primary", state.fcStyle === "recall");
+
+    var m = getCurrentFcMuscle();
+    if (!m) {
+      stage.innerHTML = '<div style="text-align:center; padding:40px;" class="muted">Chưa có cơ nào để học Flashcard.</div>';
+      counter.textContent = "0 / 0";
+      return;
+    }
+
+    counter.textContent = (state.fcIndex + 1) + " / " + state.fcOrder.length;
+    var showRegion = $("chkFcShowRegion") && $("chkFcShowRegion").checked;
+    var regionHtml = showRegion ? '<span class="badge">' + esc(getCategoryPath(m.categoryId)) + '</span>' : '';
+    var mediaBtn = m.mediaUrl ? '<button type="button" class="btn btn-sm btn-primary" data-action="open-media" data-id="' + esc(m.id) + '">🧊 Xem 3D / Ảnh</button>' : '';
+
+    if (state.fcStyle === "flip") {
+      stage.innerHTML =
+        '<div class="fc-scene" data-action="fc-flip">' +
+          '<div class="fc-card ' + (state.fcFlipped ? "flipped" : "") + '">' +
+            '<div class="fc-face fc-front">' +
+              regionHtml +
+              '<div class="fc-title">' + esc(m.name) + '</div>' +
+              '<div class="muted">Bấm vào thẻ (hoặc phím Space) để lật xem đáp án</div>' +
+            '</div>' +
+            '<div class="fc-face fc-back">' +
+              '<div class="row" style="justify-content:space-between;">' +
+                '<strong style="font-size:1.1rem; color:var(--primary);">' + esc(m.name) + '</strong>' +
+                mediaBtn +
+              '</div>' +
+              '<div class="field-item"><div class="field-label">Nguyên ủy</div><div>' + esc(m.origin || "—") + '</div></div>' +
+              '<div class="field-item"><div class="field-label">Bám tận</div><div>' + esc(m.insertion || "—") + '</div></div>' +
+              '<div class="field-item"><div class="field-label">Thần kinh chi phối</div><div>' + esc(m.innervation || "—") + '</div></div>' +
+              '<div class="field-item"><div class="field-label">Động tác</div><div>' + esc(m.action || "—") + '</div></div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    } else {
+      var fields = [
+        { k: "origin", label: "Nguyên ủy", val: m.origin || "—" },
+        { k: "insertion", label: "Bám tận", val: m.insertion || "—" },
+        { k: "innervation", label: "Thần kinh chi phối", val: m.innervation || "—" },
+        { k: "action", label: "Động tác", val: m.action || "—" }
+      ];
+      var itemsHtml = fields.map(function (f) {
+        return '<div class="recall-item">' +
+          '<div class="recall-head">' +
+            '<span class="field-label">' + f.label + '</span>' +
+            '<button type="button" class="btn btn-sm" data-action="toggle-recall" data-key="' + f.k + '">Hiện / Ẩn</button>' +
+          '</div>' +
+          '<div class="recall-text recall-blur" id="recall_' + f.k + '" data-action="toggle-recall" data-key="' + f.k + '">' + esc(f.val) + '</div>' +
+        '</div>';
+      }).join("");
+
+      stage.innerHTML =
+        '<div style="margin-bottom:14px;">' +
+          '<div class="row" style="justify-content:space-between; margin-bottom:6px;">' +
+            regionHtml +
+            '<div class="row">' + mediaBtn +
+              '<button type="button" class="btn btn-sm" data-action="recall-all" data-show="1">Hiện tất cả</button>' +
+              '<button type="button" class="btn btn-sm" data-action="recall-all" data-show="0">Ẩn tất cả</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="fc-title" style="font-size:1.35rem;">' + esc(m.name) + '</div>' +
+        '</div>' + itemsHtml;
+    }
+  }
+
+  // ===================== 3D & MEDIA VIEWER =====================
+  function ensureModelViewerScript() {
+    if (state.modelViewerLoaded) return;
+    state.modelViewerLoaded = true;
+    var s = document.createElement("script");
+    s.type = "module";
+    s.src = "https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js";
+    document.head.appendChild(s);
+  }
+
+  function parseMediaUrl(rawUrl) {
+    var url = String(rawUrl || "").trim();
+    if (!url) return null;
+
+    var iframeSrc = url.match(/<iframe[^>]+src=["']([^"']+)["']/i);
+    if (iframeSrc) url = iframeSrc[1].trim();
+
+    if (!isSafeUrl(url)) {
+      return { invalid: true, hint: "Chỉ hỗ trợ đường dẫn http://, https:// hoặc đường dẫn tệp cục bộ hợp lệ." };
+    }
+
+    var sfMatch = url.match(/sketchfab\.com\/(?:3d-models\/[^\/\?#]*-|models\/)([a-f0-9]{32})/i);
+    if (sfMatch) {
+      return {
+        type: "iframe",
+        src: "https://sketchfab.com/models/" + sfMatch[1] + "/embed?autostart=1&ui_theme=dark",
+        hint: "Mô hình 3D Sketchfab: kéo chuột hoặc vuốt để xoay 360°, cuộn để phóng to/thu nhỏ."
+      };
+    }
+
+    if (/\.(glb|gltf)(\?.*)?$/i.test(url)) {
+      return {
+        type: "glb",
+        src: url,
+        hint: "Mô hình 3D (.glb/.gltf): kéo để xoay 360°, phóng to/thu nhỏ, hỗ trợ AR trên điện thoại."
+      };
+    }
+
+    if (/biodigital\.com|\/embed\b/i.test(url) && !/\.(png|jpe?g|webp|gif|svg)(\?.*)?$/i.test(url)) {
+      return {
+        type: "iframe",
+        src: url,
+        hint: "Mô hình 3D nhúng: tương tác trực tiếp trong khung."
+      };
+    }
+
+    return {
+      type: "image",
+      src: url,
+      hint: "Hình ảnh minh họa 2D."
+    };
+  }
+
+  function openMediaModal(title, url) {
+    var parsed = parseMediaUrl(url);
+    if (!parsed) {
+      showToast("Chưa có đường dẫn 3D hoặc hình ảnh.");
+      return;
+    }
+    if (parsed.invalid) {
+      showToast(parsed.hint);
+      return;
+    }
+    $("mediaModalTitle").textContent = "🧊 " + (title || "Mô hình 3D / Ảnh");
+    $("mediaHint").textContent = parsed.hint;
+    var stage = $("mediaStage");
+
+    if (parsed.type === "glb") {
+      ensureModelViewerScript();
+      stage.innerHTML = '<model-viewer src="' + esc(parsed.src) + '" camera-controls auto-rotate ar shadow-intensity="1" alt="' + esc(title) + '"></model-viewer>';
+    } else if (parsed.type === "iframe") {
+      stage.innerHTML = '<iframe src="' + esc(parsed.src) + '" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>';
+    } else {
+      stage.innerHTML = '<img src="' + esc(parsed.src) + '" alt="' + esc(title) + '" />';
+    }
+    $("mediaModal").classList.remove("hidden");
+  }
+
+  // ===================== NETWORK + GEMINI API CORE =====================
+  function xhrRequest(url, opts) {
+    return new Promise(function (resolve, reject) {
+      var xhr = new XMLHttpRequest();
+      xhr.open(opts.method || "GET", url, true);
+      xhr.timeout = opts.timeoutMs || 45000;
+      if (opts.headers) {
+        Object.keys(opts.headers).forEach(function (k) {
+          xhr.setRequestHeader(k, opts.headers[k]);
+        });
+      }
+      xhr.onload = function () {
+        var text = xhr.responseText || "";
+        var json = {};
+        try { json = text ? JSON.parse(text) : {}; } catch (e) {}
+        resolve({
+          ok: xhr.status >= 200 && xhr.status < 300,
+          status: xhr.status,
+          json: json,
+          text: text
+        });
+      };
+      xhr.onerror = function () {
+        var err = new Error("Failed to fetch");
+        err.isNetwork = true;
+        reject(err);
+      };
+      xhr.ontimeout = function () {
+        var err = new Error("Quá thời gian chờ phản hồi từ máy chủ.");
+        err.isNetwork = true;
+        err.isTimeout = true;
+        reject(err);
+      };
+      xhr.send(opts.body || null);
+    });
+  }
+
+  async function httpRequest(url, opts) {
+    opts = opts || {};
+    var timeoutMs = opts.timeoutMs || 45000;
+    var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = null;
+    try {
+      var fetchOpts = {
+        method: opts.method || "GET",
+        headers: opts.headers || undefined,
+        body: opts.body || undefined
+      };
+      if (controller) {
+        fetchOpts.signal = controller.signal;
+        timer = setTimeout(function () { controller.abort(); }, timeoutMs);
+      }
+      var resp = await fetch(url, fetchOpts);
+      var text = await resp.text();
+      var json = {};
+      try { json = text ? JSON.parse(text) : {}; } catch (e) {}
+      return { ok: resp.ok, status: resp.status, json: json, text: text };
+    } catch (err) {
+      if (err && err.name === "AbortError") {
+        var tErr = new Error("Quá thời gian chờ phản hồi (" + Math.round(timeoutMs / 1000) + "s).");
+        tErr.isNetwork = true;
+        tErr.isTimeout = true;
+        throw tErr;
+      }
+      // Dự phòng qua XMLHttpRequest khi window.fetch lỗi mạng hoặc bị extension can thiệp
+      try {
+        return await xhrRequest(url, opts);
+      } catch (xhrErr) {
+        xhrErr.isNetwork = true;
+        throw xhrErr;
+      }
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  async function diagnoseNetworkError(apiKey, overrideBase) {
+    var base = getApiBase(overrideBase);
+    var tips = [];
+
+    if (location.protocol === "file:") {
+      tips.push("Bạn đang mở tệp trực tiếp bằng file://. Một số trình duyệt/tiện ích có thể chặn gọi API từ file:// — nên mở qua GitHub Pages hoặc máy chủ cục bộ.");
+    }
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      tips.push("Trình duyệt đang báo thiết bị mất mạng (offline). Hãy kiểm tra Wi-Fi / 4G rồi thử lại.");
+      return tips;
+    }
+
+    // Bước 1: Kiểm tra GET /v1beta/models
+    try {
+      var probe = await httpRequest(base + "/v1beta/models?key=" + encodeURIComponent(apiKey), { timeoutMs: 12000 });
+      if (probe.ok) {
+        tips.push("Kết nối GET tới Gemini vẫn thông, nhưng yêu cầu POST tạo nội dung bị ngắt/chặn. Thường do tiện ích chặn quảng cáo (AdBlock, uBlock, Brave Shields) chặn :generateContent, mạng chập chờn hoặc quá thời gian chờ.");
+      } else {
+        var msg = (probe.json && probe.json.error && probe.json.error.message) || ("HTTP " + probe.status);
+        tips.push("Máy chủ có phản hồi (" + msg + ") nhưng yêu cầu POST bị chặn hoặc ngắt kết nối. Hãy kiểm tra lại API Key, quyền referrer hoặc thử giảm số câu hỏi.");
+      }
+      return tips;
+    } catch (e1) {}
+
+    // Bước 2: Thử no-cors ping để phân biệt lỗi CORS vs chặn mạng
+    var c = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var t = c ? setTimeout(function () { c.abort(); }, 8000) : null;
+    try {
+      await fetch(base + "/v1beta/models", { mode: "no-cors", signal: c ? c.signal : undefined });
+      tips.push("Máy chủ " + base + " vẫn truy cập được, nhưng trình duyệt chặn đọc phản hồi (thường do CORS, tiện ích chặn quảng cáo, VPN, hoặc giới hạn tên miền trên API Key). Thử mở bằng cửa sổ ẩn danh (Ctrl+Shift+N) hoặc tắt tạm tiện ích chặn.");
+    } catch (e2) {
+      tips.push("Trình duyệt không kết nối được tới " + base + " (thường do DNS/tường lửa/VPN, mất mạng, hoặc đang mở trong khung xem trước bị chặn Internet). Thử đổi Wi-Fi ↔ 4G, mở bằng Chrome/Edge, hoặc điền Proxy ở mục Base URL trong ⚙️ API.");
+    } finally {
+      if (t) clearTimeout(t);
+    }
+    return tips;
+  }
+
+  function buildErrorAlertHtml(prefix, err, diagTips) {
+    var html = "<b>" + esc(prefix + (err.message || err)) + "</b>";
+    if (diagTips && diagTips.length) {
+      html += '<ul class="diag-list">' + diagTips.map(function (tip) {
+        return "<li>" + esc(tip) + "</li>";
+      }).join("") + "</ul>";
+    }
+    return html;
+  }
+
+  function modelScore(name) {
+    var vm = name.match(/gemini-(\d+(?:\.\d+)?)/i);
+    var ver = vm ? parseFloat(vm[1]) : 0;
+    var s = -ver * 100;
+    if (/flash-lite/i.test(name)) s += 0;
+    else if (/flash/i.test(name)) s -= 10;
+    else if (/pro/i.test(name)) s += 20;
+    else s += 30;
+    if (/preview|exp|experimental/i.test(name)) s += 12;
+    if (/thinking/i.test(name)) s += 15;
+    return s;
+  }
+
+  async function fetchAvailableModels(rawApiKey, overrideBase) {
+    var apiKey = validateApiKeyOrThrow(rawApiKey);
+    var base = getApiBase(overrideBase);
+    var resp = await httpRequest(base + "/v1beta/models?key=" + encodeURIComponent(apiKey), { timeoutMs: 18000 });
+    if (!resp.ok) {
+      var err = new Error((resp.json && resp.json.error && resp.json.error.message) || ("HTTP " + resp.status));
+      err.status = resp.status;
+      throw err;
+    }
+
+    var models = ((resp.json && resp.json.models) || [])
+      .filter(function (m) {
+        if (!Array.isArray(m.supportedGenerationMethods) || m.supportedGenerationMethods.indexOf("generateContent") === -1) return false;
+        var cleanName = m.name.replace(/^models\//, "");
+        if (!/^gemini-/i.test(cleanName)) return false;
+        if (/(embedding|tts|imagen|veo|aqa|robotics|computer-use|live|audio|image-generation|image-preview|nano-banana|whisper)/i.test(cleanName)) return false;
+        return true;
+      })
+      .map(function (m) { return m.name.replace(/^models\//, ""); });
+
+    models.sort(function (a, b) {
+      return modelScore(a) - modelScore(b);
+    });
+    return models;
+  }
+
+  function extractGeminiText(data) {
+    if (data && data.promptFeedback && data.promptFeedback.blockReason) {
+      throw new Error("Nội dung bị Gemini chặn (" + data.promptFeedback.blockReason + ").");
+    }
+    var cand = data && data.candidates && data.candidates[0];
+    if (!cand) {
+      throw new Error("Gemini không trả về kết quả nào.");
+    }
+    var parts = (cand.content && cand.content.parts) || [];
+    var text = parts
+      .filter(function (p) { return p && !p.thought && typeof p.text === "string"; })
+      .map(function (p) { return p.text; })
+      .join("\n")
+      .trim();
+    if (!text) {
+      throw new Error("Phản hồi từ Gemini trống" + (cand.finishReason ? " (finishReason: " + cand.finishReason + ")" : "") + ".");
+    }
+    return text;
+  }
+
+  function parseAiJsonArray(raw) {
+    var cleaned = String(raw || "").trim()
+      .replace(/^```json\s*/i, "")
+      .replace(/^```\s*/i, "")
+      .replace(/\s*```$/i, "")
+      .trim();
+    var extractArray = function (parsed) {
+      if (Array.isArray(parsed)) return parsed;
+      if (parsed && typeof parsed === "object") {
+        var keys = ["questions", "items", "muscles", "data", "results", "quiz"];
+        for (var i = 0; i < keys.length; i++) {
+          if (Array.isArray(parsed[keys[i]])) return parsed[keys[i]];
+        }
+        return [parsed];
+      }
+      return [];
+    };
+    try {
+      return extractArray(JSON.parse(cleaned));
+    } catch (e) {
+      var m = cleaned.match(/\[[\s\S]*\]/);
+      if (m) {
+        return extractArray(JSON.parse(m[0]));
+      }
+      var mObj = cleaned.match(/\{[\s\S]*\}/);
+      if (mObj) {
+        return extractArray(JSON.parse(mObj[0]));
+      }
+      throw new Error("Không thể đọc định dạng JSON từ phản hồi của AI (có thể do câu trả lời bị cắt giữa chừng).");
+    }
+  }
+
+  async function callGeminiOnce(apiKey, model, systemPrompt, userPrompt, useJsonMime, temperature, overrideBase) {
+    var body = {
+      systemInstruction: { parts: [{ text: systemPrompt }] },
+      contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+      generationConfig: { temperature: typeof temperature === "number" ? temperature : 0.1 }
+    };
+    if (useJsonMime) body.generationConfig.responseMimeType = "application/json";
+
+    var base = getApiBase(overrideBase);
+    var url = base + "/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey);
+    var resp = await httpRequest(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      timeoutMs: 45000
+    });
+
+    if (!resp.ok) {
+      var err = new Error((resp.json && resp.json.error && resp.json.error.message) || ("Lỗi HTTP " + resp.status));
+      err.status = resp.status;
+      throw err;
+    }
+    var rawText = extractGeminiText(resp.json);
+    return parseAiJsonArray(rawText);
+  }
+
+  async function requestGeminiJson(opts) {
+    var apiKey = validateApiKeyOrThrow(state.settings.apiKey);
+    var activeModel = getActiveModel();
+    var candidates = [];
+    var availCache = null;
+
+    if (activeModel === "auto") {
+      if (state.autoResolvedModel && state.autoResolvedForKey === apiKey) {
+        candidates.push(state.autoResolvedModel);
+      } else {
+        if (typeof opts.onStatus === "function") opts.onStatus("Đang tự dò model Gemini khả dụng từ API Key...");
+        try {
+          availCache = await fetchAvailableModels(apiKey);
+        } catch (firstErr) {
+          if (firstErr.isNetwork) {
+            await sleep(800);
+            availCache = await fetchAvailableModels(apiKey);
+          } else {
+            throw firstErr;
+          }
+        }
+        if (!availCache.length) {
+          throw new Error("API Key hợp lệ nhưng không tìm thấy model Gemini hỗ trợ generateContent nào.");
+        }
+        candidates = availCache.slice(0, 6);
+      }
+    } else {
+      candidates = [activeModel];
+    }
+
+    var result = null;
+    var lastErr = null;
+    var triedModels = {};
+    var idx = 0;
+    var triedCount = 0;
+
+    while (idx < candidates.length && triedCount < 5) {
+      var modelToUse = candidates[idx++];
+      if (!modelToUse || triedModels[modelToUse]) continue;
+      triedModels[modelToUse] = true;
+      triedCount++;
+
+      var netRetries = 0;
+      while (true) {
+        try {
+          try {
+            result = await callGeminiOnce(apiKey, modelToUse, opts.systemPrompt, opts.userPrompt, true, opts.temperature);
+          } catch (mimeErr) {
+            if (mimeErr.status === 400) {
+              result = await callGeminiOnce(apiKey, modelToUse, opts.systemPrompt, opts.userPrompt, false, opts.temperature);
+            } else {
+              throw mimeErr;
+            }
+          }
+
+          if (activeModel === "auto") {
+            state.autoResolvedModel = modelToUse;
+            state.autoResolvedForKey = apiKey;
+            updateModelBadge();
+          } else if (modelToUse !== activeModel && lastErr && lastErr.status === 404 && !(state.settings.customModel || "").trim()) {
+            state.settings.model = modelToUse;
+            saveSettings();
+            showToast("Đã tự chuyển sang model khả dụng: " + modelToUse);
+          }
+          return result;
+        } catch (err) {
+          lastErr = err;
+          if (err.isNetwork && netRetries < 1) {
+            netRetries++;
+            if (typeof opts.onStatus === "function") opts.onStatus("Mạng bị gián đoạn, đang thử lại (" + netRetries + ")...");
+            await sleep(900);
+            continue;
+          }
+          break;
+        }
+      }
+
+      if (lastErr.isNetwork || lastErr.status === 401 || lastErr.status === 403) {
+        break;
+      }
+
+      if (lastErr.status === 404 || lastErr.status === 503 || lastErr.status === 429 || lastErr.status === 500) {
+        if (typeof opts.onStatus === "function") {
+          opts.onStatus("Model " + modelToUse + " gặp lỗi " + lastErr.status + ", đang thử model dự phòng...");
+        }
+        if (!availCache) {
+          try {
+            availCache = await fetchAvailableModels(apiKey);
+            for (var k = 0; k < availCache.length; k++) {
+              if (candidates.indexOf(availCache[k]) === -1) candidates.push(availCache[k]);
+            }
+          } catch (e2) {}
+        }
+        continue;
+      }
+      break;
+    }
+
+    throw lastErr || new Error("Không nhận được phản hồi từ Gemini.");
+  }
+
+  // ===================== GEMINI AI SCANNER =====================
+  async function handleScanAI() {
+    var text = ($("aiInputText").value || "").trim();
+    if (!text) {
+      setAlert("aiStatusArea", "warning", "Vui lòng dán đoạn văn bản giải phẫu trước khi quét.");
+      return;
+    }
+
+    var btn = $("btnScanAI");
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Đang quét bằng AI...';
+    setAlert("aiStatusArea", "info", "Đang gửi dữ liệu tới Gemini AI...");
+
+    var existingPaths = getFlattenedCategories(null, 0, null).map(function (c) { return c.path; }).join("\n- ");
+    var systemPrompt =
+      "Bạn là chuyên gia Giải phẫu học y khoa tiếng Việt. Đọc đoạn văn bản người dùng cung cấp, trích xuất TẤT CẢ các cơ được nhắc tới và trả về DUY NHẤT một JSON array hợp lệ (không kèm giải thích hay markdown).\n" +
+      "Mỗi phần tử trong mảng có đúng các khóa sau:\n" +
+      '- "name": Tên cơ bằng tiếng Việt chuẩn giải phẫu\n' +
+      '- "categoryPath": Đường dẫn phân nhóm ngăn cách bởi dấu " > ", ưu tiên khớp với danh sách nhóm hiện có dưới đây hoặc tạo thêm nhóm con hợp lý (VD: "Chi trên > Vùng cẳng tay trước > Lớp nông")\n' +
+      '- "origin": Nguyên ủy\n' +
+      '- "insertion": Bám tận\n' +
+      '- "innervation": Thần kinh chi phối\n' +
+      '- "action": Động tác\n' +
+      "Nếu đoạn văn không chứa thông tin về cơ giải phẫu nào, trả về [].\n" +
+      "Danh sách nhóm hiện có:\n- " + existingPaths;
+
+    try {
+      var result = await requestGeminiJson({
+        systemPrompt: systemPrompt,
+        userPrompt: text,
+        temperature: 0.1,
+        onStatus: function (msg) { setAlert("aiStatusArea", "info", msg); }
+      });
+
+      if (!result.length) {
+        setAlert("aiStatusArea", "warning", "AI không tìm thấy thông tin cơ giải phẫu nào trong đoạn văn.");
+      } else if (result.length === 1) {
+        var one = result[0];
+        var suggestedPath = String(one.categoryPath || one.region || "").trim();
+        var matchedId = findExistingCategoryByPath(suggestedPath);
+        $("editMuscleId").value = "";
+        $("formTitle").textContent = "➕ Kiểm tra thông tin AI vừa điền";
+        $("btnCancelEdit").classList.add("hidden");
+        $("fName").value = one.name || "";
+        if (matchedId) {
+          $("fCategory").value = matchedId;
+          $("fPendingCatPath").value = "";
+          $("fPendingCatNote").classList.add("hidden");
+        } else if (suggestedPath) {
+          $("fPendingCatPath").value = suggestedPath;
+          $("fPendingCatNote").textContent = 'AI gợi ý tạo nhóm mới: "' + suggestedPath + '" (chỉ tạo khi bạn bấm Lưu cơ này).';
+          $("fPendingCatNote").classList.remove("hidden");
+        }
+        $("fOrigin").value = one.origin || "";
+        $("fInsertion").value = one.insertion || "";
+        $("fInnervation").value = one.innervation || "";
+        $("fAction").value = one.action || "";
+        $("fMediaUrl").value = "";
+        setAlert("aiStatusArea", "success", 'Đã quét thành công 1 cơ: "' + (one.name || "") + '". Kiểm tra ở form bên dưới rồi bấm Lưu.');
+      } else {
+        state.aiPreviewItems = result;
+        renderAiPreview();
+        setAlert("aiStatusArea", "success", "Đã phát hiện " + result.length + " cơ. Tích chọn ở danh sách xem trước để lưu hàng loạt.");
+      }
+    } catch (finalErr) {
+      if (finalErr.isNetwork) {
+        setAlert("aiStatusArea", "info", "Đang chẩn đoán lỗi kết nối mạng...");
+        var tips = await diagnoseNetworkError(cleanApiKey(state.settings.apiKey));
+        setAlertHtml("aiStatusArea", "error", buildErrorAlertHtml("Lỗi Gemini API: ", finalErr, tips));
+      } else {
+        setAlert("aiStatusArea", finalErr.isNoKey ? "warning" : "error", (finalErr.isNoKey ? "" : "Lỗi Gemini API: ") + (finalErr.message || finalErr));
+      }
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "🤖 Quét bằng Gemini AI";
+    }
+  }
+
+  function renderAiPreview() {
+    var card = $("aiPreviewCard");
+    var list = $("aiPreviewList");
+    $("aiPreviewTitle").textContent = "✨ AI phát hiện " + state.aiPreviewItems.length + " cơ — Chọn để lưu";
+    list.innerHTML = state.aiPreviewItems.map(function (m, idx) {
+      return '<div class="preview-card">' +
+        '<label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text); font-size:0.95rem; margin-bottom:6px; flex-wrap:wrap;">' +
+          '<input type="checkbox" class="ai-prev-chk" data-idx="' + idx + '" checked />' +
+          '<strong>' + esc(m.name || "Chưa rõ tên") + '</strong>' +
+          '<span class="badge">' + esc(m.categoryPath || m.region || "Chưa phân nhóm") + '</span>' +
+        '</label>' +
+        '<div class="muted"><b>Nguyên ủy:</b> ' + esc(m.origin || "—") + '</div>' +
+        '<div class="muted"><b>Bám tận:</b> ' + esc(m.insertion || "—") + '</div>' +
+        '<div class="muted"><b>Thần kinh:</b> ' + esc(m.innervation || "—") + '</div>' +
+        '<div class="muted"><b>Động tác:</b> ' + esc(m.action || "—") + '</div>' +
+      '</div>';
+    }).join("");
+    card.classList.remove("hidden");
+  }
+
+  // ===================== SETTINGS MODAL =====================
+  function openSettingsModal() {
+    setAlert("apiConfigMsg", "", "");
+    $("cfgApiKey").value = state.settings.apiKey || "";
+    $("cfgCustomModel").value = state.settings.customModel || "";
+    $("cfgApiBase").value = state.settings.apiBase || "";
+
+    var sel = $("cfgModel");
+    var modelVal = state.settings.model || DEFAULT_MODEL;
+    var exists = false;
+    for (var i = 0; i < sel.options.length; i++) {
+      if (sel.options[i].value === modelVal) exists = true;
+    }
+    if (!exists && modelVal) {
+      var opt = document.createElement("option");
+      opt.value = modelVal;
+      opt.textContent = modelVal;
+      sel.appendChild(opt);
+    }
+    sel.value = modelVal;
+
+    openModal("settingsModal");
+    setTimeout(function () { $("cfgApiKey").focus(); }, 50);
+  }
+
+  function populateModelSelectKeepValue(models, preferredVal) {
+    var sel = $("cfgModel");
+    var html = '<option value="auto">Tự động chọn model khả dụng (khuyên dùng)</option>';
+    models.forEach(function (m) {
+      html += '<option value="' + esc(m) + '">' + esc(m) + '</option>';
+    });
+    sel.innerHTML = html;
+    if (preferredVal && (preferredVal === "auto" || models.indexOf(preferredVal) !== -1)) {
+      sel.value = preferredVal;
+    } else {
+      sel.value = "auto";
+    }
+  }
+
+  async function handleTestApi() {
+    var btn = $("btnTestApi");
+    var rawKey = $("cfgApiKey").value;
+    var rawBase = ($("cfgApiBase").value || "").trim();
+    if (rawBase && !/^https?:\/\//i.test(rawBase)) {
+      setAlert("apiConfigMsg", "warning", "Base URL phải bắt đầu bằng http:// hoặc https:// (hoặc để trống).");
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Đang kiểm tra...';
+    setAlert("apiConfigMsg", "info", "Đang kiểm tra kết nối tới Gemini API...");
+
+    var startTs = Date.now();
+    try {
+      var models = await fetchAvailableModels(rawKey, rawBase);
+      if (!models.length) {
+        setAlert("apiConfigMsg", "warning", "Kết nối thành công nhưng key không có model Gemini hỗ trợ generateContent nào.");
+        return;
+      }
+      var chosen = ($("cfgCustomModel").value || "").trim() || $("cfgModel").value;
+      var testModel = (!chosen || chosen === "auto") ? models[0] : chosen;
+      populateModelSelectKeepValue(models, $("cfgModel").value);
+
+      var apiKey = validateApiKeyOrThrow(rawKey);
+      await callGeminiOnce(apiKey, testModel, "Chỉ trả về đúng chuỗi []", "ping", true, 0, rawBase);
+      var elapsed = Date.now() - startTs;
+      setAlert("apiConfigMsg", "success", "Kết nối OK! Model \"" + testModel + "\" phản hồi trong " + elapsed + " ms. Bấm \"Lưu cài đặt AI\" để áp dụng.");
+    } catch (err) {
+      if (err.isNetwork) {
+        var tips = await diagnoseNetworkError(cleanApiKey(rawKey), rawBase);
+        setAlertHtml("apiConfigMsg", "error", buildErrorAlertHtml("Lỗi kết nối: ", err, tips));
+      } else {
+        setAlert("apiConfigMsg", err.isNoKey ? "warning" : "error", "Kiểm tra thất bại: " + (err.message || err));
+      }
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "🔌 Kiểm tra kết nối";
+    }
+  }
+
+  // ===================== QUIZ ENGINE (OFFLINE + AI) =====================
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+
+  function trimShort(str, maxLen) {
+    var s = String(str || "").trim();
+    if (s.length <= maxLen) return s;
+    return s.slice(0, maxLen) + "...";
+  }
+
+  function setQuizSource(source) {
+    state.quizSource = source === "ai" ? "ai" : "local";
+    var isAI = state.quizSource === "ai";
+    $("quizSourceLocalBtn").classList.toggle("active", !isAI);
+    $("quizSourceAiBtn").classList.toggle("active", isAI);
+    $("quizModeGroup").classList.toggle("hidden", isAI);
+    $("quizCountAiHolder").classList.toggle("hidden", !isAI);
+    $("quizAiConfigBox").classList.toggle("hidden", !isAI);
+    $("quizAiModelBadge").classList.toggle("hidden", !isAI);
+    $("btnStartQuiz").textContent = isAI ? "🤖 Tạo đề bằng Gemini AI" : "🚀 Bắt đầu làm bài";
+    setAlert("quizSetupMsg", "", "");
+    updateModelBadge();
+    updateQuizAiContextInfo();
+  }
+
+  function startQuiz() {
+    if (state.quizSource === "ai") {
+      startQuizAI();
+    } else {
+      startQuizLocal();
+    }
+  }
+
+  function startQuizLocal() {
+    var catId = $("quizCategory").value;
+    var mode = $("quizMode").value;
+    var count = Number($("quizCount").value) || 10;
+
+    var pool = catId === "ALL"
+      ? state.muscles.slice()
+      : state.muscles.filter(function (m) { return getDescendantIds(catId).indexOf(m.categoryId) !== -1; });
+
+    if (mode === "mcq" && pool.length < 2) {
+      setAlert("quizSetupMsg", "warning", "Cần ít nhất 2 cơ trong phạm vi đã chọn để tạo câu hỏi trắc nghiệm.");
+      return;
+    }
+    if (!pool.length) {
+      setAlert("quizSetupMsg", "warning", "Không có cơ nào trong phạm vi đã chọn.");
+      return;
+    }
+    setAlert("quizSetupMsg", "", "");
+
+    var fields = [
+      { key: "origin", label: "Nguyên ủy" },
+      { key: "insertion", label: "Bám tận" },
+      { key: "innervation", label: "Thần kinh chi phối" },
+      { key: "action", label: "Động tác" }
+    ];
+
+    var pairs = [];
+    for (var p = 0; p < pool.length; p++) {
+      for (var fIdx = 0; fIdx < fields.length; fIdx++) {
+        var fld = fields[fIdx];
+        if (pool[p][fld.key] && pool[p][fld.key].trim()) {
+          pairs.push({ muscle: pool[p], field: fld });
+        }
+      }
+    }
+
+    if (!pairs.length) {
+      setAlert("quizSetupMsg", "warning", "Các cơ chưa có đủ thông tin (Nguyên ủy/Bám tận/Thần kinh/Động tác).");
+      return;
+    }
+
+    var selectedPairs = shuffle(pairs).slice(0, Math.min(count, pairs.length));
+    var questions = [];
+
+    for (var i = 0; i < selectedPairs.length; i++) {
+      var target = selectedPairs[i].muscle;
+      var f = selectedPairs[i].field;
+      var targetVal = target[f.key].trim();
+
+      if (mode === "mcq") {
+        var sameValueCount = pool.filter(function (x) {
+          return x[f.key] && x[f.key].trim().toLowerCase() === targetVal.toLowerCase();
+        }).length;
+        var reverse = sameValueCount === 1 && Math.random() < 0.4;
+
+        var correctAns = reverse ? target.name : targetVal;
+        var options = [correctAns];
+        var seen = {};
+        seen[correctAns.toLowerCase()] = true;
+
+        var distractorPool = shuffle(pool.filter(function (x) { return x.id !== target.id && x[f.key]; }))
+          .concat(shuffle(state.muscles.filter(function (x) { return x.id !== target.id && x[f.key]; })));
+
+        for (var k = 0; k < distractorPool.length && options.length < 4; k++) {
+          var candVal = reverse ? distractorPool[k].name.trim() : distractorPool[k][f.key].trim();
+          var keyLower = candVal.toLowerCase();
+          if (candVal && !seen[keyLower]) {
+            seen[keyLower] = true;
+            options.push(candVal);
+          }
+        }
+        options = shuffle(options);
+
+        questions.push({
+          mode: "mcq",
+          isAI: false,
+          prompt: reverse
+            ? 'Cơ nào có <b>' + f.label.toLowerCase() + '</b> là: "' + esc(targetVal) + '"?'
+            : '<b>' + f.label + '</b> của <b>' + esc(target.name) + '</b> là gì?',
+          correct: correctAns,
+          options: options,
+          muscleName: target.name,
+          regionName: getCategoryPath(target.categoryId),
+          fieldLabel: f.label,
+          explanation: ""
+        });
+      } else {
+        questions.push({
+          mode: "fill",
+          isAI: false,
+          prompt: 'Hãy nêu <b>' + f.label.toLowerCase() + '</b> của <b>' + esc(target.name) + '</b>:',
+          correct: targetVal,
+          muscleName: target.name,
+          regionName: getCategoryPath(target.categoryId),
+          fieldLabel: f.label,
+          explanation: ""
+        });
+      }
+    }
+
+    launchQuizSession(questions, false);
+  }
+
+  async function startQuizAI() {
+    var catId = $("quizCategory").value;
+    var style = $("quizAiStyle").value;
+    var diff = $("quizAiDifficulty").value;
+    var rawCount = Number($("quizCount").value) || 10;
+    var extraTopic = ($("quizAiTopic").value || "").trim();
+
+    var pool = catId === "ALL"
+      ? state.muscles.slice()
+      : state.muscles.filter(function (m) { return getDescendantIds(catId).indexOf(m.categoryId) !== -1; });
+
+    if (!pool.length && !extraTopic) {
+      setAlert("quizSetupMsg", "warning", "Nhóm đã chọn chưa có cơ nào. Vui lòng chọn nhóm khác hoặc nhập chủ đề/ghi chú bổ sung cho AI.");
+      return;
+    }
+
+    var targetCount = rawCount === 999
+      ? Math.min(20, Math.max(5, pool.length ? pool.length * 2 : 10))
+      : Math.min(20, Math.max(1, rawCount));
+
+    var isFill = style === "fill";
+    var diffMap = {
+      easy: "Cơ bản (hỏi trực diện kiến thức giải phẫu cốt lõi, phương án nhiễu dễ phân biệt)",
+      medium: "Trung bình (chuẩn thi học phần Giải phẫu sinh viên Y khoa, phương án nhiễu hợp lý)",
+      hard: "Khó / Bẫy thi (chi tiết từng đầu bám/bó cơ, phân biệt các cơ dễ nhầm lẫn cùng vùng hoặc ca lâm sàng sâu)"
+    };
+    var styleMap = {
+      mixed: "Trộn cân bằng giữa câu hỏi lý thuyết (nguyên ủy, bám tận, thần kinh, động tác, phân lớp) và tình huống lâm sàng ngắn.",
+      facts: "Bám sát kiểm tra Nguyên ủy, Bám tận, Thần kinh chi phối, Động tác và phân vùng/phân lớp của các cơ trong dữ liệu.",
+      clinical: "Ưu tiên câu hỏi tình huống lâm sàng thực tế (tổn thương dây thần kinh, dấu hiệu mất vận động, cơ bị ảnh hưởng, tư thế khám cơ).",
+      fill: "Câu hỏi tự luận ngắn / điền đáp án rõ ràng, yêu cầu nêu chính xác cấu trúc giải phẫu, thần kinh hoặc động tác."
+    };
+
+    var samplePool = pool.length > QUIZ_AI_MAX_CONTEXT_MUSCLES
+      ? shuffle(pool).slice(0, QUIZ_AI_MAX_CONTEXT_MUSCLES)
+      : shuffle(pool);
+    var fieldCap = samplePool.length > 15 ? 160 : 280;
+    var contextText = samplePool.map(function (m, idx) {
+      return (idx + 1) + ". " + m.name +
+        " [" + getCategoryPath(m.categoryId) + "]" +
+        (m.origin ? " | NU: " + trimShort(m.origin, fieldCap) : "") +
+        (m.insertion ? " | BT: " + trimShort(m.insertion, fieldCap) : "") +
+        (m.innervation ? " | TK: " + trimShort(m.innervation, 120) : "") +
+        (m.action ? " | ĐT: " + trimShort(m.action, fieldCap) : "");
+    }).join("\n");
+
+    var btn = $("btnStartQuiz");
+    btn.disabled = true;
+
+    var allQuestions = [];
+    var seenStems = {};
+    var askedList = [];
+    var lastError = null;
+
+    try {
+      while (allQuestions.length < targetCount) {
+        var need = Math.min(QUIZ_AI_BATCH_SIZE, targetCount - allQuestions.length);
+        var fromNum = allQuestions.length + 1;
+        var toNum = allQuestions.length + need;
+
+        btn.innerHTML = '<span class="spinner"></span> Đang soạn câu ' + fromNum + '–' + toNum + ' / ' + targetCount + '...';
+        setAlert("quizSetupMsg", "info", "Đang gọi Gemini AI soạn câu " + fromNum + "–" + toNum + " / " + targetCount + "...");
+
+        var systemPrompt = isFill
+          ? "Bạn là giảng viên Giải phẫu học y khoa tại Việt Nam. Tạo đúng " + need + " câu hỏi tự luận ngắn / điền đáp án tiếng Việt chuẩn danh pháp giải phẫu.\n" +
+            "Trả về DUY NHẤT một JSON array hợp lệ (không kèm giải thích ngoài JSON hay markdown).\n" +
+            "Mỗi phần tử có đúng các khóa:\n" +
+            '- "question": Nội dung câu hỏi (plain text, không dùng thẻ HTML)\n' +
+            '- "correct": Đáp án chuẩn ngắn gọn, đầy đủ\n' +
+            '- "explanation": Giải thích ngắn (1–2 câu)\n' +
+            '- "muscleName": Tên cơ chính liên quan (nếu có)'
+          : "Bạn là giảng viên Giải phẫu học y khoa tại Việt Nam. Tạo đúng " + need + " câu hỏi trắc nghiệm 4 đáp án tiếng Việt chuẩn danh pháp giải phẫu.\n" +
+            "Yêu cầu bắt buộc: mỗi câu chỉ có DUY NHẤT 1 đáp án đúng hoàn toàn, 3 đáp án nhiễu hợp lý, không lặp lại ý.\n" +
+            "Trả về DUY NHẤT một JSON array hợp lệ (không kèm giải thích ngoài JSON hay markdown).\n" +
+            "Mỗi phần tử có đúng các khóa:\n" +
+            '- "question": Nội dung câu hỏi (plain text, không dùng thẻ HTML)\n' +
+            '- "options": Mảng gồm đúng 4 chuỗi đáp án khác nhau (không ghi sẵn A./B./C./D.)\n' +
+            '- "correctIndex": Số nguyên từ 0 đến 3 chỉ vị trí đáp án đúng trong mảng options\n' +
+            '- "explanation": Giải thích ngắn gọn vì sao đáp án đó đúng\n' +
+            '- "muscleName": Tên cơ chính liên quan (nếu có)';
+
+        var userPrompt =
+          "Số lượng câu hỏi cần tạo trong lượt này: " + need + "\n" +
+          "Dạng câu hỏi: " + styleMap[style] + "\n" +
+          "Độ khó: " + diffMap[diff] + "\n" +
+          "Phạm vi nhóm cơ: " + (catId === "ALL" ? "Tất cả các nhóm" : getCategoryPath(catId)) + "\n" +
+          (extraTopic ? "\nYêu cầu / ghi chú bổ sung:\n" + extraTopic + "\n" : "") +
+          (askedList.length ? "\nCác câu đã tạo ở đợt trước (TUYỆT ĐỐI KHÔNG lặp lại):\n- " + askedList.join("\n- ") + "\n" : "") +
+          (contextText ? "\nDữ liệu cơ giải phẫu (NU=Nguyên ủy, BT=Bám tận, TK=Thần kinh, ĐT=Động tác):\n" + contextText : "\nChưa có dữ liệu cơ trong nhóm này, hãy tạo câu hỏi theo yêu cầu/ghi chú bổ sung.");
+
+        try {
+          var rawItems = await requestGeminiJson({
+            systemPrompt: systemPrompt,
+            userPrompt: userPrompt,
+            temperature: 0.45,
+            onStatus: function (msg) { setAlert("quizSetupMsg", "info", msg); }
+          });
+
+          var batchQs = normalizeAiQuizItems(rawItems, isFill);
+          var addedThisRound = 0;
+          for (var b = 0; b < batchQs.length && allQuestions.length < targetCount; b++) {
+            var stemKey = batchQs[b].plainPrompt.toLowerCase().replace(/\s+/g, " ").trim();
+            if (!seenStems[stemKey]) {
+              seenStems[stemKey] = true;
+              allQuestions.push(batchQs[b]);
+              askedList.push(trimShort(batchQs[b].plainPrompt, 90));
+              addedThisRound++;
+            }
+          }
+          if (addedThisRound === 0) {
+            lastError = new Error("AI không trả về thêm câu hỏi hợp lệ mới.");
+            break;
+          }
+        } catch (batchErr) {
+          lastError = batchErr;
+          break;
+        }
+      }
+
+      if (!allQuestions.length) {
+        throw lastError || new Error("AI không trả về câu hỏi hợp lệ nào. Hãy thử lại hoặc đổi độ khó/số câu.");
+      }
+
+      if (lastError && allQuestions.length < targetCount) {
+        showToast("Đã tạo được " + allQuestions.length + "/" + targetCount + " câu (dừng sớm do: " + (lastError.message || lastError) + ").");
+      }
+      setAlert("quizSetupMsg", "", "");
+      launchQuizSession(allQuestions, true);
+    } catch (err) {
+      if (err.isNetwork) {
+        setAlert("quizSetupMsg", "info", "Đang chẩn đoán lỗi kết nối mạng...");
+        var tips = await diagnoseNetworkError(cleanApiKey(state.settings.apiKey));
+        setAlertHtml("quizSetupMsg", "error", buildErrorAlertHtml("Không tạo được đề AI: ", err, tips));
+      } else {
+        setAlert("quizSetupMsg", err.isNoKey ? "warning" : "error", (err.isNoKey ? "" : "Không tạo được đề AI: ") + (err.message || err));
+      }
+    } finally {
+      btn.disabled = false;
+      btn.textContent = state.quizSource === "ai" ? "🤖 Tạo đề bằng Gemini AI" : "🚀 Bắt đầu làm bài";
+    }
+  }
+
+  function normalizeAiQuizItems(rawItems, isFill) {
+    var list = [];
+    for (var i = 0; i < rawItems.length; i++) {
+      var item = rawItems[i];
+      if (!item || typeof item !== "object") continue;
+      var qText = String(item.question || "").trim();
+      if (!qText) continue;
+
+      if (isFill) {
+        var corr = String(item.correct || item.answer || "").trim();
+        if (!corr) continue;
+        list.push({
+          mode: "fill",
+          isAI: true,
+          plainPrompt: qText,
+          prompt: esc(qText),
+          correct: corr,
+          muscleName: String(item.muscleName || "").trim(),
+          regionName: "",
+          fieldLabel: "Đáp án AI",
+          explanation: String(item.explanation || "").trim()
+        });
+      } else {
+        if (!Array.isArray(item.options)) continue;
+        var cleanOpts = [];
+        var seen = {};
+        var originalIndexed = [];
+        for (var j = 0; j < item.options.length; j++) {
+          var optStr = String(item.options[j] == null ? "" : item.options[j]).trim()
+            .replace(/^[(\[]?[A-D][)\].:]\s*/i, "");
+          originalIndexed.push(optStr);
+          if (optStr && !seen[optStr.toLowerCase()]) {
+            seen[optStr.toLowerCase()] = true;
+            cleanOpts.push(optStr);
+          }
+        }
+        if (cleanOpts.length < 2) continue;
+
+        var correctAns = "";
+        if (typeof item.correctIndex === "number" && item.correctIndex >= 0 && item.correctIndex < originalIndexed.length) {
+          correctAns = originalIndexed[item.correctIndex];
+        } else if (typeof item.correctIndex === "string" && /^\d+$/.test(item.correctIndex.trim())) {
+          var idxNum = Number(item.correctIndex.trim());
+          if (idxNum >= 0 && idxNum < originalIndexed.length) correctAns = originalIndexed[idxNum];
+        }
+        if (!correctAns && (item.correctAnswer || item.correct)) {
+          correctAns = String(item.correctAnswer || item.correct).trim().replace(/^[(\[]?[A-D][)\].:]\s*/i, "");
+        }
+        if (!correctAns || cleanOpts.indexOf(correctAns) === -1) {
+          var ci = cleanOpts.findIndex(function (o) { return o.toLowerCase() === correctAns.toLowerCase(); });
+          if (ci !== -1) correctAns = cleanOpts[ci];
+          else continue;
+        }
+
+        list.push({
+          mode: "mcq",
+          isAI: true,
+          plainPrompt: qText,
+          prompt: esc(qText),
+          correct: correctAns,
+          options: shuffle(cleanOpts),
+          muscleName: String(item.muscleName || "").trim(),
+          regionName: "",
+          fieldLabel: "",
+          explanation: String(item.explanation || "").trim()
+        });
+      }
+    }
+    return list;
+  }
+
+  function launchQuizSession(questions, isAI) {
+    state.quiz = {
+      questions: questions,
+      isAI: !!isAI,
+      index: 0,
+      score: 0,
+      answered: false,
+      lastFillInput: "",
+      wrongItems: []
+    };
+    $("quizSetupCard").classList.add("hidden");
+    $("quizResultCard").classList.add("hidden");
+    $("quizPlayCard").classList.remove("hidden");
+    renderQuizQuestion();
+  }
+
+  function renderQuizQuestion() {
+    var qz = state.quiz;
+    var q = qz.questions[qz.index];
+    $("quizProgress").textContent = "Câu " + (qz.index + 1) + " / " + qz.questions.length;
+    $("quizAiBadge").classList.toggle("hidden", !q.isAI);
+    $("quizScoreLive").textContent = "Điểm: " + qz.score;
+    $("quizFeedbackArea").innerHTML = "";
+    $("btnQuizNext").classList.add("hidden");
+    qz.answered = false;
+    qz.lastFillInput = "";
+
+    var area = $("quizQuestionArea");
+    if (q.mode === "mcq") {
+      var optsHtml = q.options.map(function (opt, i) {
+        return '<button type="button" class="quiz-option" data-action="quiz-answer" data-idx="' + i + '">' +
+          '<b>' + String.fromCharCode(65 + i) + '.</b> ' + esc(opt) +
+        '</button>';
+      }).join("");
+      area.innerHTML = '<div style="font-size:1.05rem; margin-bottom:14px;">' + q.prompt + '</div>' + optsHtml;
+    } else {
+      area.innerHTML =
+        '<div style="font-size:1.05rem; margin-bottom:12px;">' + q.prompt + '</div>' +
+        '<textarea id="quizFillInput" rows="3" placeholder="Nhập câu trả lời của bạn để tự đối chiếu..."></textarea>' +
+        '<div class="row" style="margin-top:10px;">' +
+          '<button type="button" class="btn btn-primary" id="btnQuizCheckFill" data-action="quiz-check-fill">Kiểm tra đáp án</button>' +
+        '</div>';
+    }
+  }
+
+  function renderQuizReview() {
+    var area = $("quizReviewArea");
+    var qz = state.quiz;
+    if (!area || !qz) return;
+
+    if (!qz.wrongItems.length) {
+      area.innerHTML = '<div class="alert alert-success" style="text-align:center; margin-top:16px;">🎉 Tuyệt vời! Bạn không làm sai câu nào.</div>';
+      return;
+    }
+
+    var html = '<div class="review-list"><div style="font-weight:700; margin-bottom:10px;">📌 Xem lại ' + qz.wrongItems.length + ' câu trả lời sai:</div>';
+    qz.wrongItems.forEach(function (w, idx) {
+      html += '<div class="review-item">' +
+        '<div style="margin-bottom:6px;"><b>Câu ' + (idx + 1) + ':</b> ' + w.prompt + '</div>' +
+        '<div style="color:var(--danger);"><b>Bạn trả lời:</b> ' + esc(w.userAnswer) + '</div>' +
+        '<div style="color:var(--success);"><b>Đáp án đúng:</b> ' + esc(w.correct) + '</div>' +
+        (w.explanation ? '<div class="muted" style="margin-top:4px;"><b>Giải thích:</b> ' + esc(w.explanation) + '</div>' : '') +
+      '</div>';
+    });
+    html += '</div>';
+    area.innerHTML = html;
+  }
+
+  // ===================== UI NAVIGATION & MODALS =====================
+  function switchTab(tab) {
+    state.activeTab = tab;
+    ["scanner", "study", "quiz"].forEach(function (t) {
+      $("tab-" + t).classList.toggle("hidden", t !== tab);
+    });
+    document.querySelectorAll('.nav-tab[data-action="switch-tab"]').forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-tab") === tab);
+    });
+    if (tab === "study") renderStudy();
+    if (tab === "quiz") {
+      populateCategorySelects();
+      updateModelBadge();
+    }
+  }
+
+  function openModal(id) {
+    var el = $(id);
+    if (el) el.classList.remove("hidden");
+  }
+
+  function closeModal(id) {
+    var el = $(id);
+    if (!el) return;
+    el.classList.add("hidden");
+    if (id === "mediaModal") $("mediaStage").innerHTML = "";
+  }
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    $("btnTheme").textContent = theme === "dark" ? "☀️" : "🌙";
+    try { localStorage.setItem(KEY_THEME, theme); } catch (e) {}
+  }
+
+  // ===================== GLOBAL EVENT DELEGATION =====================
+  document.addEventListener("click", function (e) {
+    if (e.target.classList && e.target.classList.contains("modal-backdrop")) {
+      closeModal(e.target.id);
+      return;
+    }
+
+    var el = e.target.closest("[data-action]");
+    if (!el) return;
+    var action = el.getAttribute("data-action");
+
+    if (["toggle-cat", "open-cat-modal", "edit-cat", "delete-cat", "open-media"].indexOf(action) !== -1) {
+      e.stopPropagation();
+    }
+
+    switch (action) {
+      case "switch-tab":
+        switchTab(el.getAttribute("data-tab"));
+        break;
+
+      case "toggle-theme":
+        applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+        break;
+
+      case "open-settings":
+        openSettingsModal();
+        break;
+
+      case "close-modal":
+        closeModal(el.getAttribute("data-modal"));
+        break;
+
+      case "toggle-secret": {
+        var inp = $(el.getAttribute("data-target"));
+        if (inp) inp.type = inp.type === "password" ? "text" : "password";
+        break;
+      }
+
+      case "fetch-models": {
+        var rawKey = $("cfgApiKey").value;
+        var rawBase = ($("cfgApiBase").value || "").trim();
+        if (rawBase && !/^https?:\/\//i.test(rawBase)) {
+          setAlert("apiConfigMsg", "warning", "Base URL phải bắt đầu bằng http:// hoặc https:// (hoặc để trống).");
+          break;
+        }
+        el.disabled = true;
+        setAlert("apiConfigMsg", "info", "Đang tải danh sách model từ Google...");
+        fetchAvailableModels(rawKey, rawBase).then(function (models) {
+          if (!models.length) {
+            setAlert("apiConfigMsg", "warning", "Không tìm thấy model Gemini khả dụng nào cho key này.");
+            return;
+          }
+          populateModelSelectKeepValue(models, $("cfgModel").value);
+          setAlert("apiConfigMsg", "success", "Đã tải " + models.length + " model khả dụng. Bấm 'Lưu cài đặt AI' để áp dụng.");
+        }).catch(async function (err) {
+          if (err.isNetwork) {
+            var tips = await diagnoseNetworkError(cleanApiKey(rawKey), rawBase);
+            setAlertHtml("apiConfigMsg", "error", buildErrorAlertHtml("Không tải được model: ", err, tips));
+          } else {
+            setAlert("apiConfigMsg", err.isNoKey ? "warning" : "error", "Không tải được model: " + (err.message || err));
+          }
+        }).finally(function () {
+          el.disabled = false;
+        });
+        break;
+      }
+
+      case "test-api":
+        handleTestApi();
+        break;
+
+      case "save-api-settings": {
+        var baseVal = ($("cfgApiBase").value || "").trim();
+        if (baseVal && !/^https?:\/\//i.test(baseVal)) {
+          setAlert("apiConfigMsg", "warning", "Base URL phải bắt đầu bằng http:// hoặc https:// (hoặc để trống).");
+          break;
+        }
+        var cleanedKey = cleanApiKey($("cfgApiKey").value);
+        if (cleanedKey && /[^\x21-\x7E]/.test(cleanedKey)) {
+          setAlert("apiConfigMsg", "warning", "API Key chứa ký tự đặc biệt/có dấu không hợp lệ.");
+          break;
+        }
+        state.settings.apiKey = cleanedKey;
+        state.settings.model = $("cfgModel").value || DEFAULT_MODEL;
+        state.settings.customModel = ($("cfgCustomModel").value || "").trim();
+        state.settings.apiBase = baseVal;
+        state.autoResolvedModel = "";
+        state.autoResolvedForKey = "";
+        saveSettings();
+        setAlert("apiConfigMsg", "success", "Đã lưu cài đặt Gemini API!");
+        showToast("Đã lưu cài đặt AI");
+        break;
+      }
+
+      case "fill-sample-text":
+        $("aiInputText").value =
+          "1. Cơ gấp cổ tay quay (lớp nông vùng cẳng tay trước): Nguyên ủy từ mỏm trên lồi cầu trong xương cánh tay; bám tận vào nền xương đốt bàn tay II (và III). Do thần kinh giữa (C6-C7) chi phối. Động tác: gấp và dạng cổ tay.\n" +
+          "2. Cơ gấp cổ tay trụ (lớp nông vùng cẳng tay trước): Nguyên ủy gồm đầu cánh tay từ mỏm trên lồi cầu trong xương cánh tay và đầu trụ từ mỏm khuỷu, bờ sau xương trụ. Bám tận vào xương đậu, móc xương móc và nền xương đốt bàn tay V. Do thần kinh trụ (C7-T1) chi phối. Động tác: gấp và khép cổ tay.";
+        break;
+
+      case "clear-scan-text":
+        $("aiInputText").value = "";
+        setAlert("aiStatusArea", "", "");
+        break;
+
+      case "scan-ai":
+        handleScanAI();
+        break;
+
+      case "preview-select-all": {
+        var chks = document.querySelectorAll(".ai-prev-chk");
+        var allChecked = true;
+        chks.forEach(function (c) { if (!c.checked) allChecked = false; });
+        chks.forEach(function (c) { c.checked = !allChecked; });
+        break;
+      }
+
+      case "preview-save-selected": {
+        var added = 0;
+        document.querySelectorAll(".ai-prev-chk:checked").forEach(function (c) {
+          var item = state.aiPreviewItems[Number(c.getAttribute("data-idx"))];
+          if (!item) return;
+          var cid = findOrCreatePath(item.categoryPath || item.region || "");
+          state.muscles.unshift({
+            id: uid("m"),
+            name: String(item.name || "Chưa đặt tên").trim(),
+            categoryId: cid,
+            origin: String(item.origin || "").trim(),
+            insertion: String(item.insertion || "").trim(),
+            innervation: String(item.innervation || "").trim(),
+            action: String(item.action || "").trim(),
+            mediaUrl: ""
+          });
+          added++;
+        });
+        if (added > 0) {
+          saveLocalData();
+          populateCategorySelects();
+          state.aiPreviewItems = [];
+          $("aiPreviewCard").classList.add("hidden");
+          showToast("Đã lưu " + added + " cơ vào bộ thẻ!");
+        } else {
+          showToast("Chưa chọn cơ nào để lưu.");
+        }
+        break;
+      }
+
+      case "preview-close":
+        state.aiPreviewItems = [];
+        $("aiPreviewCard").classList.add("hidden");
+        break;
+
+      case "preview-form-media":
+        openMediaModal($("fName").value || "Xem trước 3D / Ảnh", $("fMediaUrl").value);
+        break;
+
+      case "save-muscle": {
+        var name = ($("fName").value || "").trim();
+        if (!name) { showToast("Vui lòng nhập tên cơ!"); $("fName").focus(); break; }
+        var editId = $("editMuscleId").value;
+        var pendingPath = ($("fPendingCatPath").value || "").trim();
+        var catIdToSave = pendingPath
+          ? findOrCreatePath(pendingPath)
+          : ($("fCategory").value || (state.categories[0] && state.categories[0].id));
+        var obj = {
+          id: editId || uid("m"),
+          name: name,
+          categoryId: catIdToSave,
+          origin: ($("fOrigin").value || "").trim(),
+          insertion: ($("fInsertion").value || "").trim(),
+          innervation: ($("fInnervation").value || "").trim(),
+          action: ($("fAction").value || "").trim(),
+          mediaUrl: ($("fMediaUrl").value || "").trim()
+        };
+        if (editId) {
+          for (var i = 0; i < state.muscles.length; i++) {
+            if (state.muscles[i].id === editId) { state.muscles[i] = obj; break; }
+          }
+          showToast("Đã cập nhật: " + obj.name);
+        } else {
+          state.muscles.unshift(obj);
+          showToast("Đã thêm cơ mới: " + obj.name);
+        }
+        saveLocalData();
+        resetForm();
+        populateCategorySelects();
+        break;
+      }
+
+      case "reset-form":
+      case "cancel-edit":
+        resetForm();
+        break;
+
+      case "edit-muscle": {
+        var mid = el.getAttribute("data-id");
+        var m = state.muscles.find(function (x) { return x.id === mid; });
+        if (!m) break;
+        populateCategorySelects();
+        $("editMuscleId").value = m.id;
+        $("fPendingCatPath").value = "";
+        $("fPendingCatNote").classList.add("hidden");
+        $("formTitle").textContent = "✎ Đang chỉnh sửa: " + m.name;
+        $("btnCancelEdit").classList.remove("hidden");
+        $("fName").value = m.name;
+        $("fCategory").value = m.categoryId;
+        $("fOrigin").value = m.origin;
+        $("fInsertion").value = m.insertion;
+        $("fInnervation").value = m.innervation;
+        $("fAction").value = m.action;
+        $("fMediaUrl").value = m.mediaUrl || "";
+        switchTab("scanner");
+        window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+        break;
+      }
+
+      case "delete-muscle": {
+        var delId = el.getAttribute("data-id");
+        var targetM = state.muscles.find(function (x) { return x.id === delId; });
+        if (!targetM) break;
+        if (!confirm('Xóa cơ "' + targetM.name + '"?')) break;
+        state.muscles = state.muscles.filter(function (x) { return x.id !== delId; });
+        saveLocalData();
+        populateCategorySelects();
+        renderStudy();
+        showToast("Đã xóa cơ.");
+        break;
+      }
+
+      case "open-media": {
+        var mId = el.getAttribute("data-id");
+        var mm = state.muscles.find(function (x) { return x.id === mId; });
+        if (mm) openMediaModal(mm.name, mm.mediaUrl);
+        break;
+      }
+
+      // Tree actions
+      case "select-cat":
+        state.selectedCatId = el.getAttribute("data-id");
+        state.fcIndex = 0;
+        state.fcFlipped = false;
+        renderStudy();
+        break;
+
+      case "toggle-cat": {
+        var cid = el.getAttribute("data-id");
+        state.collapsedCats[cid] = !state.collapsedCats[cid];
+        renderTree();
+        break;
+      }
+
+      case "open-cat-modal": {
+        var pId = el.getAttribute("data-parent") || "";
+        $("catEditId").value = "";
+        $("catModalTitle").textContent = pId ? "Thêm nhóm con vào: " + getCategoryPath(pId) : "Thêm nhóm gốc mới";
+        $("catNameInput").value = "";
+        fillCatParentSelect(null, pId);
+        openModal("catModal");
+        setTimeout(function () { $("catNameInput").focus(); }, 50);
+        break;
+      }
+
+      case "edit-cat": {
+        var ecId = el.getAttribute("data-id");
+        var ec = getCategoryById(ecId);
+        if (!ec) break;
+        $("catEditId").value = ec.id;
+        $("catModalTitle").textContent = "Chỉnh sửa nhóm";
+        $("catNameInput").value = ec.name;
+        fillCatParentSelect(getDescendantIds(ec.id), ec.parentId || "");
+        openModal("catModal");
+        break;
+      }
+
+      case "save-category": {
+        var cname = ($("catNameInput").value || "").trim();
+        if (!cname) { showToast("Vui lòng nhập tên nhóm!"); break; }
+        var parentVal = $("catParentSelect").value || null;
+        var editCid = $("catEditId").value;
+        if (editCid) {
+          var existingCat = getCategoryById(editCid);
+          if (existingCat) {
+            existingCat.name = cname;
+            existingCat.parentId = parentVal;
+          }
+          showToast("Đã cập nhật nhóm.");
+        } else {
+          state.categories.push({ id: uid("cat"), name: cname, parentId: parentVal });
+          if (parentVal) state.collapsedCats[parentVal] = false;
+          showToast("Đã thêm nhóm: " + cname);
+        }
+        saveLocalData();
+        populateCategorySelects();
+        renderStudy();
+        closeModal("catModal");
+        break;
+      }
+
+      case "delete-cat": {
+        var dcId = el.getAttribute("data-id");
+        var dc = getCategoryById(dcId);
+        if (!dc) break;
+        if (state.categories.length <= 1) { showToast("Phải giữ lại ít nhất 1 nhóm."); break; }
+        if (!confirm('Xóa nhóm "' + dc.name + '"? Các nhóm con và cơ bên trong sẽ được chuyển lên nhóm cha.')) break;
+        var fallback = dc.parentId || (state.categories.find(function (x) { return x.id !== dcId; }) || {}).id;
+        state.categories.forEach(function (c) { if (c.parentId === dcId) c.parentId = dc.parentId || null; });
+        state.muscles.forEach(function (m) { if (m.categoryId === dcId) m.categoryId = fallback; });
+        state.categories = state.categories.filter(function (c) { return c.id !== dcId; });
+        if (state.selectedCatId === dcId) state.selectedCatId = "ALL";
+        saveLocalData();
+        populateCategorySelects();
+        renderStudy();
+        showToast("Đã xóa nhóm.");
+        break;
+      }
+
+      // Study & Flashcard
+      case "set-study-mode":
+        state.studyMode = el.getAttribute("data-mode");
+        state.fcFlipped = false;
+        renderStudy();
+        break;
+
+      case "set-fc-style":
+        state.fcStyle = el.getAttribute("data-style");
+        state.fcFlipped = false;
+        renderFlashcard();
+        break;
+
+      case "fc-flip":
+        state.fcFlipped = !state.fcFlipped;
+        renderFlashcard();
+        break;
+
+      case "fc-prev":
+        if (state.fcOrder.length) {
+          state.fcIndex = (state.fcIndex - 1 + state.fcOrder.length) % state.fcOrder.length;
+          state.fcFlipped = false;
+          renderFlashcard();
+        }
+        break;
+
+      case "fc-next":
+        if (state.fcOrder.length) {
+          state.fcIndex = (state.fcIndex + 1) % state.fcOrder.length;
+          state.fcFlipped = false;
+          renderFlashcard();
+        }
+        break;
+
+      case "fc-shuffle":
+        state.fcOrder = shuffle(state.fcOrder);
+        state.fcIndex = 0;
+        state.fcFlipped = false;
+        renderFlashcard();
+        showToast("Đã xáo trộn thứ tự thẻ.");
+        break;
+
+      case "toggle-recall": {
+        var rEl = $("recall_" + el.getAttribute("data-key"));
+        if (rEl) rEl.classList.toggle("recall-blur");
+        break;
+      }
+
+      case "recall-all": {
+        var show = el.getAttribute("data-show") === "1";
+        document.querySelectorAll(".recall-text").forEach(function (n) {
+          n.classList.toggle("recall-blur", !show);
+        });
+        break;
+      }
+
+      // Export / Import
+      case "export-json": {
+        var blob = new Blob([JSON.stringify({
+          categories: state.categories,
+          muscles: state.muscles,
+          updatedAt: Date.now()
+        }, null, 2)], { type: "application/json" });
+        var objUrl = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = objUrl;
+        a.download = "data.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(objUrl); }, 1000);
+        showToast("Đã tải xuống file data.json");
+        break;
+      }
+
+      case "trigger-import":
+        $("importFileInput").value = "";
+        $("importFileInput").click();
+        break;
+
+      // Quiz
+      case "set-quiz-source":
+        setQuizSource(el.getAttribute("data-source"));
+        break;
+
+      case "start-quiz":
+        startQuiz();
+        break;
+
+      case "quiz-retry-same": {
+        if (!state.quiz || !state.quiz.questions.length) {
+          $("quizResultCard").classList.add("hidden");
+          $("quizSetupCard").classList.remove("hidden");
+          break;
+        }
+        var replayQs = shuffle(state.quiz.questions).map(function (q) {
+          if (q.mode === "mcq") {
+            return Object.assign({}, q, { options: shuffle(q.options) });
+          }
+          return Object.assign({}, q);
+        });
+        launchQuizSession(replayQs, state.quiz.isAI);
+        break;
+      }
+
+      case "quiz-regen-ai":
+        $("quizResultCard").classList.add("hidden");
+        $("quizSetupCard").classList.remove("hidden");
+        setQuizSource("ai");
+        startQuizAI();
+        break;
+
+      case "quit-quiz":
+        $("quizPlayCard").classList.add("hidden");
+        $("quizResultCard").classList.add("hidden");
+        $("quizSetupCard").classList.remove("hidden");
+        break;
+
+      case "quiz-answer": {
+        var qz = state.quiz;
+        if (!qz || qz.answered) break;
+        qz.answered = true;
+        var q = qz.questions[qz.index];
+        var chosenIdx = Number(el.getAttribute("data-idx"));
+        var chosenVal = q.options[chosenIdx];
+        var isRight = chosenVal === q.correct;
+        if (isRight) {
+          qz.score++;
+        } else {
+          qz.wrongItems.push({
+            prompt: q.prompt,
+            userAnswer: chosenVal,
+            correct: q.correct,
+            explanation: q.explanation || ""
+          });
+        }
+
+        document.querySelectorAll(".quiz-option").forEach(function (btn, idx) {
+          btn.disabled = true;
+          if (q.options[idx] === q.correct) btn.classList.add("correct");
+          else if (idx === chosenIdx && !isRight) btn.classList.add("wrong");
+        });
+
+        var metaParts = [];
+        if (q.muscleName) metaParts.push('<b>' + esc(q.muscleName) + '</b>');
+        if (q.regionName) metaParts.push('(' + esc(q.regionName) + ')');
+
+        $("quizScoreLive").textContent = "Điểm: " + qz.score;
+        $("quizFeedbackArea").innerHTML =
+          '<div class="alert ' + (isRight ? "alert-success" : "alert-error") + '">' +
+            (isRight ? "✅ Chính xác!" : "❌ Chưa đúng. Đáp án đúng: " + esc(q.correct)) +
+            (metaParts.length ? '<div style="margin-top:6px; opacity:0.9;">' + metaParts.join(" ") + '</div>' : '') +
+            (q.explanation ? '<div style="margin-top:6px; color:var(--text);"><b>Giải thích:</b> ' + esc(q.explanation) + '</div>' : '') +
+          '</div>';
+        $("btnQuizNext").classList.remove("hidden");
+        break;
+      }
+
+      case "quiz-check-fill": {
+        var qz2 = state.quiz;
+        if (!qz2 || qz2.answered) break;
+        qz2.answered = true;
+        var q2 = qz2.questions[qz2.index];
+        var inpFill = $("quizFillInput");
+        var checkBtn = $("btnQuizCheckFill");
+        qz2.lastFillInput = inpFill ? inpFill.value.trim() : "";
+        if (inpFill) inpFill.disabled = true;
+        if (checkBtn) checkBtn.disabled = true;
+
+        $("quizFeedbackArea").innerHTML =
+          '<div class="alert alert-info">' +
+            '<b>Đáp án chuẩn (' + esc(q2.fieldLabel || "Gợi ý") + '):</b><br/>' + esc(q2.correct) +
+            (q2.explanation ? '<div style="margin-top:8px; color:var(--text);"><b>Giải thích:</b> ' + esc(q2.explanation) + '</div>' : '') +
+            '<div class="row" style="margin-top:10px;">' +
+              '<button type="button" class="btn btn-sm btn-success" data-action="quiz-self-grade" data-ok="1">✓ Mình trả lời đúng</button>' +
+              '<button type="button" class="btn btn-sm btn-danger" data-action="quiz-self-grade" data-ok="0">✗ Mình trả lời sai</button>' +
+            '</div>' +
+          '</div>';
+        break;
+      }
+
+      case "quiz-self-grade": {
+        var qz3 = state.quiz;
+        if (!qz3) break;
+        var q3 = qz3.questions[qz3.index];
+        if (el.getAttribute("data-ok") === "1") {
+          qz3.score++;
+        } else {
+          qz3.wrongItems.push({
+            prompt: q3.prompt,
+            userAnswer: qz3.lastFillInput || "(để trống)",
+            correct: q3.correct,
+            explanation: q3.explanation || ""
+          });
+        }
+        $("quizScoreLive").textContent = "Điểm: " + qz3.score;
+        advanceQuiz();
+        break;
+      }
+
+      case "quiz-next":
+        advanceQuiz();
+        break;
+    }
+  });
+
+  function advanceQuiz() {
+    var qz = state.quiz;
+    if (!qz) return;
+    qz.index++;
+    if (qz.index >= qz.questions.length) {
+      $("quizPlayCard").classList.add("hidden");
+      $("quizResultCard").classList.remove("hidden");
+      $("quizFinalScore").textContent = qz.score + " / " + qz.questions.length;
+      var pct = Math.round((qz.score / qz.questions.length) * 100);
+      $("quizFinalNote").textContent = "Tỷ lệ chính xác: " + pct + "%" + (qz.isAI ? " • Đề do Gemini AI tạo" : "");
+      $("btnQuizRegenAI").classList.toggle("hidden", !qz.isAI);
+      renderQuizReview();
+    } else {
+      renderQuizQuestion();
+    }
+  }
+
+  function resetForm() {
+    $("editMuscleId").value = "";
+    $("fPendingCatPath").value = "";
+    $("fPendingCatNote").classList.add("hidden");
+    $("formTitle").textContent = "➕ Thêm cơ thủ công / Chỉnh sửa";
+    $("btnCancelEdit").classList.add("hidden");
+    $("fName").value = "";
+    $("fOrigin").value = "";
+    $("fInsertion").value = "";
+    $("fInnervation").value = "";
+    $("fAction").value = "";
+    $("fMediaUrl").value = "";
+  }
+
+  function fillCatParentSelect(excludeIds, selectedVal) {
+    var flat = getFlattenedCategories(null, 0, excludeIds);
+    var opts = '<option value="">(Nhóm gốc — Không có cha)</option>' + flat.map(function (c) {
+      var ind = "";
+      for (var k = 0; k < c.depth; k++) ind += "— ";
+      return '<option value="' + esc(c.id) + '">' + ind + esc(c.name) + '</option>';
+    }).join("");
+    $("catParentSelect").innerHTML = opts;
+    $("catParentSelect").value = selectedVal || "";
+  }
+
+  // ===================== INPUT / KEYBOARD LISTENERS =====================
+  document.addEventListener("DOMContentLoaded", function () {
+    var savedTheme = "light";
+    try { savedTheme = localStorage.getItem(KEY_THEME) || "light"; } catch (e) {}
+    applyTheme(savedTheme);
+
+    loadLocalData();
+    updateModelBadge();
+    populateCategorySelects();
+    renderStudy();
+
+    var searchEl = $("searchInput");
+    if (searchEl) searchEl.addEventListener("input", function () { renderStudy(); });
+
+    var fCatEl = $("fCategory");
+    if (fCatEl) {
+      fCatEl.addEventListener("change", function () {
+        $("fPendingCatPath").value = "";
+        $("fPendingCatNote").classList.add("hidden");
+      });
+    }
+
+    var quizCatEl = $("quizCategory");
+    if (quizCatEl) quizCatEl.addEventListener("change", updateQuizAiContextInfo);
+
+    var chkRegion = $("chkFcShowRegion");
+    if (chkRegion) chkRegion.addEventListener("change", function () { renderFlashcard(); });
+
+    var impEl = $("importFileInput");
+    if (impEl) {
+      impEl.addEventListener("change", function () {
+        var file = impEl.files && impEl.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var parsed = JSON.parse(reader.result);
+            var incomingMuscles = Array.isArray(parsed) ? parsed : (parsed.muscles || []);
+            var incomingCats = (!Array.isArray(parsed) && Array.isArray(parsed.categories)) ? parsed.categories : null;
+            if (!incomingMuscles.length) { showToast("File JSON không có dữ liệu cơ."); return; }
+            var overwrite = confirm("Bấm OK để GHI ĐÈ toàn bộ dữ liệu hiện tại, hoặc Hủy (Cancel) để GỘP thêm vào danh sách.");
+            if (overwrite) {
+              state.categories = incomingCats && incomingCats.length
+                ? sanitizeCategories(incomingCats)
+                : JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+              state.muscles = sanitizeMuscles(incomingMuscles);
+            } else {
+              if (incomingCats) {
+                incomingCats.forEach(function (c) {
+                  if (c && c.id && c.name && !getCategoryById(c.id)) state.categories.push(c);
+                });
+                state.categories = sanitizeCategories(state.categories);
+              }
+              var existingIds = {};
+              state.muscles.forEach(function (m) { existingIds[m.id] = true; });
+              sanitizeMuscles(incomingMuscles).forEach(function (m) {
+                if (!existingIds[m.id]) state.muscles.push(m);
+              });
+            }
+            saveLocalData();
+            populateCategorySelects();
+            renderStudy();
+            showToast("Nhập dữ liệu thành công (" + state.muscles.length + " cơ).");
+          } catch (err) {
+            showToast("File JSON không hợp lệ: " + err.message);
+          }
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    document.addEventListener("keydown", function (e) {
+      if (state.activeTab !== "study" || state.studyMode !== "flashcard") return;
+      if (["INPUT", "TEXTAREA", "SELECT"].indexOf(document.activeElement.tagName) !== -1) return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        if (state.fcStyle === "flip") { state.fcFlipped = !state.fcFlipped; renderFlashcard(); }
+      } else if (e.code === "ArrowRight") {
+        if (state.fcOrder.length) { state.fcIndex = (state.fcIndex + 1) % state.fcOrder.length; state.fcFlipped = false; renderFlashcard(); }
+      } else if (e.code === "ArrowLeft") {
+        if (state.fcOrder.length) { state.fcIndex = (state.fcIndex - 1 + state.fcOrder.length) % state.fcOrder.length; state.fcFlipped = false; renderFlashcard(); }
+      }
+    });
+
+    loadStaticDataJson();
+  });
+})();
+</script>
+</body>
+</html>
